@@ -249,6 +249,17 @@ table.tkin small{color:var(--muted);font-size:11px}
 .evnote{border:0;border-bottom:1px dashed var(--line);background:transparent;width:100%;padding:3px 0;font-size:13.5px;margin-top:2px}
 .item input[type=date]{border:0;background:transparent;color:var(--muted);font-size:13px;padding:0}
 .chip.ok{color:var(--good)} .chip.warn{color:var(--warn)}
+.sbars{display:flex;gap:8px;align-items:flex-end;height:170px}
+.sbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;min-width:0}
+.sbar b{font-size:12px}
+.sbcol{flex:1;width:100%;display:flex;align-items:flex-end}
+.sbcol i{display:block;width:100%;border-radius:4px 4px 0 0}
+.sbar span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.goals{display:flex;flex-direction:column;gap:16px}
+.goal>.row span{font-size:14px;font-weight:500;min-width:0}
+.gin{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);flex:none}
+.gin input{width:76px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 8px;font-family:var(--f-mono);font-size:14px}
+.gnow{font-size:22px}
 .probbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:14px;margin-bottom:12px;background:transparent;width:100%;text-align:left;font-weight:500}
 @media (max-width:520px){
   .kpis{grid-template-columns:repeat(2,1fr)}
@@ -552,10 +563,11 @@ function getLastBackup(){ try { return +localStorage.getItem(LB_KEY) || 0; } cat
 function setLastBackup(){ try { localStorage.setItem(LB_KEY, String(Date.now())); } catch (e){} }
 function backupDue(){
   const ses = [...Object.values(S.sessions), ...Object.values(S.notes)]; if (!ses.length || cloud.user) return null;
-  const last = getLastBackup(), changed = Math.max(...ses.map(s => s.updatedAt || 0));
-  if (changed <= last) return null;
-  if (last && Date.now() - last < 7 * 864e5) return null;
-  return last;
+  const last = getLastBackup(), changed = Math.max(...ses.map(s => s.updatedAt || 0), S.settings.updatedAt || 0), mode = S.settings.remind || 'comp';
+  if (mode === 'off' || changed <= last) return null;
+  if (!last) return 0;
+  if (mode === 'comp' && Object.values(S.sessions).some(x => x.type === 'competition' && (x.updatedAt || 0) > last && !isNaN(parseFloat(x.comp?.finalScore)) && Date.now() - x.updatedAt > 5 * 60e3)) return last;
+  return Date.now() - last >= (mode === 'comp' ? 7 : +mode) * 864e5 ? last : null;
 }
 function agoText(t){ const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; }
 function readCache(){ try { const j = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); S.cacheUid = j.uid || null; S.notes = j.notes || {}; S.settings = j.settings || {}; return j.sessions || {}; } catch (e){ return {}; } }
@@ -891,6 +903,8 @@ function renderSession(app){
         <label class="f">Placement<input id="c_place" data-comp="placement" inputmode="numeric" value="${esc(c.placement)}" placeholder="e.g. 5"></label>
         <label class="f">Final (decimal)<input id="c_fdec" data-comp="finalDecimal" inputmode="decimal" value="${esc(c.finalDecimal)}" placeholder="If you shot a final"></label>
         <label class="f">Pellets<input id="c_pel" data-field="pellet" value="${esc(s.pellet || '')}" placeholder="Brand, batch"></label>
+        <label class="f">Winning score<input id="c_win" data-comp="winner" inputmode="numeric" value="${esc(c.winner || '')}" placeholder="e.g. 572"></label>
+        <label class="f">Shooters<input id="c_field" data-comp="field" inputmode="numeric" value="${esc(c.field || '')}" placeholder="e.g. 10"></label>
       </div>
       <p class="eyebrow" style="margin-top:16px">Series of 10 <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></p>
       <div class="series">${ser}</div>
@@ -1337,6 +1351,66 @@ function simCard(s){
     ${m.series.length ? `<div class="series" style="margin-top:10px">${m.series.map((v, i) => `<div class="ser"><div class="l">S${i + 1}</div><div class="v">${v}</div></div>`).join('')}</div>` : ''}</div></div>`;
 }
 
+// ---------- analysis: series, goals, field, backup reminders ----------
+const goals = () => (S.settings.goals = S.settings.goals || {});
+function compMatches(){ return allSessions().slice().reverse().filter(s => s.type === 'competition' && !isNaN(parseFloat(s.comp?.finalScore))); }
+function seriesAnalysis(){
+  const ms = compMatches().filter(s => (s.comp.series || []).filter(v => v !== '' && !isNaN(parseFloat(v))).length === Math.ceil(s.comp.format / 10));
+  if (ms.length < 2) return '';
+  const nS = Math.max(...ms.map(s => Math.ceil(s.comp.format / 10)));
+  const pos = Array.from({length: nS}, (_, i) => { const v = ms.map(s => parseFloat(s.comp.series[i])).filter(x => !isNaN(x)); return v.length ? {avg: v.reduce((a, b) => a + b, 0) / v.length, n: v.length, min: Math.min(...v), max: Math.max(...v)} : null; });
+  const all = ms.flatMap(s => s.comp.series.map(Number).filter(x => !isNaN(x)));
+  const mean = all.reduce((a, b) => a + b, 0) / all.length, sd = Math.sqrt(all.reduce((a, b) => a + (b - mean) ** 2, 0) / all.length);
+  const valid = pos.map((p, i) => p ? {...p, i} : null).filter(Boolean);
+  const lo = valid.reduce((a, b) => b.avg < a.avg ? b : a), hi = valid.reduce((a, b) => b.avg > a.avg ? b : a);
+  const first = valid.slice(0, Math.ceil(valid.length / 2)), last = valid.slice(Math.ceil(valid.length / 2));
+  const fa = first.reduce((a, b) => a + b.avg, 0) / first.length, la = last.reduce((a, b) => a + b.avg, 0) / last.length;
+  const best = ms.flatMap(s => s.comp.series.map((v, i) => ({v: +v, i, s}))).filter(x => !isNaN(x.v)).sort((a, b) => b.v - a.v)[0];
+  const min = Math.floor(Math.min(...valid.map(p => p.avg)) - 1), max = Math.ceil(Math.max(...valid.map(p => p.avg)) + 0.5);
+  const bars = valid.map(p => `<div class="sbar"><b class="mono">${fmt1(p.avg)}</b><div class="sbcol"><i style="height:${Math.max(4, (p.avg - min) / (max - min) * 100)}%;background:${p === lo ? 'var(--accent)' : p === hi ? 'var(--good)' : 'var(--ink)'}"></i></div><span>S${p.i + 1}</span></div>`).join('');
+  const trend = Math.abs(la - fa) < 0.4 ? 'Your series are even through the match.' : la > fa ? `You finish stronger: the second half averages ${fmt1(la - fa)} more per series than the first.` : `You fade: the second half averages ${fmt1(fa - la)} less per series than the first. Look at fatigue and concentration late in the match.`;
+  return `<div class="section"><p class="eyebrow">Competition series · ${ms.length} matches</p><div class="panel">
+    <div class="sbars">${bars}</div>
+    <p class="hint" style="margin-top:4px">Average score of each series across your matches. Green: your strongest. Red: your weakest.</p>
+    <div class="stats" style="margin-top:10px">
+      <div class="stat"><div class="l">Weakest series</div><div class="v">S${lo.i + 1} · ${fmt1(lo.avg)}</div></div>
+      <div class="stat"><div class="l">Strongest series</div><div class="v">S${hi.i + 1} · ${fmt1(hi.avg)}</div></div>
+      <div class="stat"><div class="l">Average series</div><div class="v">${fmt1(mean)} ± ${fmt1(sd)}</div></div>
+      <div class="stat"><div class="l">Best series ever</div><div class="v">${best.v} · S${best.i + 1}, ${esc(shortDate(new Date(best.s.date + 'T12:00').getTime()))}</div></div>
+    </div>
+    <p class="mtip">${trend}</p></div></div>`;
+}
+function goalCard(){
+  const g = goals(), ms = compMatches(), last5 = ms.slice(-5);
+  const mAvg = last5.length ? last5.reduce((a, s) => a + parseFloat(s.comp.finalScore) / s.comp.format * 60, 0) / last5.length : null;
+  const prac = allSessions().slice().reverse().filter(s => s.type === 'practice' && s.shots.length >= 5).slice(-5).flatMap(s => s.shots);
+  const pAvg = prac.length ? groupStats(prac).avg : null;
+  const xs = last5.filter(s => s.comp.innerTens !== '' && !isNaN(parseFloat(s.comp.innerTens)));
+  const xAvg = xs.length ? xs.reduce((a, s) => a + parseFloat(s.comp.innerTens), 0) / xs.length : null;
+  const row = (key, label, cur, fmt, ph, hint) => { const tgt = parseFloat(g[key]); const pct = !isNaN(tgt) && cur != null ? Math.min(1, cur / tgt) : 0; const ok = !isNaN(tgt) && cur != null && cur >= tgt;
+    return `<div class="goal"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${label}</span><label class="gin">Goal <input id="g_${key}" data-goal="${key}" inputmode="decimal" value="${esc(g[key] || '')}" placeholder="${ph}"></label></div>
+      <div class="row" style="justify-content:space-between;margin:4px 0"><b class="mono gnow">${cur != null ? fmt(cur) : '—'}</b><span class="hint" style="margin:0">${!isNaN(tgt) && cur != null ? (ok ? 'Goal reached' : `${fmt(tgt - cur)} to go`) : hint}</span></div>
+      ${!isNaN(tgt) ? `<div class="bar"><i style="width:${pct * 100}%;${ok ? 'background:var(--good)' : ''}"></i></div>` : ''}</div>`; };
+  return `<div class="section"><p class="eyebrow">Goals</p><div class="panel goals">
+    ${row('match', 'Match score (average of last 5, scaled to 60 shots)', mAvg, v => fmt1(v), 'e.g. 565', last5.length ? 'Set a goal' : 'No matches yet')}
+    ${row('practice', 'Practice average per shot (last 5 practices)', pAvg, v => fmt2(v), 'e.g. 9.40', prac.length ? 'Set a goal' : 'No practices with shots yet')}
+    ${row('xs', 'Inner tens per match (last 5)', xAvg, v => fmt1(v), 'e.g. 15', xs.length ? 'Set a goal' : 'No inner tens recorded')}
+  </div></div>`;
+}
+function fieldCompare(){
+  const ms = compMatches().filter(s => !isNaN(parseFloat(s.comp.winner)));
+  if (!ms.length) return `<div class="section"><p class="eyebrow">Compared with the field</p><div class="panel"><p class="hint" style="margin:0">Add the winning score to your competitions (in the Result section) to see how far you are from the top over time.</p></div></div>`;
+  const rows = ms.slice(-10).reverse().map(s => { const me = parseFloat(s.comp.finalScore), w = parseFloat(s.comp.winner), gap = w - me;
+    return `<tr><td>${esc(shortDate(new Date(s.date + 'T12:00').getTime()))}</td><td>${me}</td><td>${w}</td><td style="color:${gap <= 0 ? 'var(--good)' : 'var(--ink)'}">${gap <= 0 ? 'won' : '−' + gap}</td><td>${s.comp.placement ? esc(s.comp.placement) + (s.comp.field ? '/' + esc(s.comp.field) : '') : '—'}</td></tr>`; }).join('');
+  const gaps = ms.map(s => parseFloat(s.comp.winner) - parseFloat(s.comp.finalScore)), avgGap = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+  const recent = gaps.slice(-3), older = gaps.slice(0, -3);
+  const trend = older.length ? (recent.reduce((a, b) => a + b, 0) / recent.length) - (older.reduce((a, b) => a + b, 0) / older.length) : null;
+  return `<div class="section"><p class="eyebrow">Compared with the field</p><div class="panel">
+    <div class="tkwrap"><table class="tkin"><thead><tr><th>Date</th><th>Me</th><th>Winner</th><th>Gap</th><th>Place</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="hint">Average gap to the winner: <b class="mono">${fmt1(avgGap)}</b> points${trend != null ? `. Your last 3 matches: ${trend <= 0 ? `<b style="color:var(--good)">${fmt1(-trend)} closer</b>` : `<b>${fmt1(trend)} further</b>`} than before` : ''}.</p></div></div>`;
+}
+const REMIND = [['comp', 'After every competition, and weekly'], ['3', 'Every 3 days'], ['7', 'Every week'], ['14', 'Every 2 weeks'], ['off', 'Never']];
+
 // ---------- notebook: technique notes and problems ----------
 const NOTE_CATS = [
   ['trigger', 'Trigger'], ['sights', 'Sights & aiming'], ['stability', 'Stability & hold'], ['position', 'Position & stance'],
@@ -1660,6 +1734,8 @@ document.addEventListener('input', ev => {
     if (el.dataset.nfield === 'kind') render();
     return;
   }
+  if (el.dataset.goal){ goals()[el.dataset.goal] = el.value; saveSettings(); return; }
+  if (el.dataset.remind){ S.settings.remind = el.value; saveSettings(); toast('Saved'); return; }
   if (el.dataset.eq){ equip()[el.dataset.eq] = el.value; saveSettings(); return; }
   if (el.dataset.evdate || el.dataset.evnote){ const e = equip().events.find(x => x.id === (el.dataset.evdate || el.dataset.evnote)); if (e){ if (el.dataset.evdate){ if (el.value) e.date = el.value; } else e.note = el.value; saveSettings(); } return; }
   if (el.dataset.tq){ const t = tasks().find(x => x.id === el.dataset.tq); if (t){ S.settings.tasks = tasks(); t.q = el.value; saveSettings(); } return; }
@@ -1670,6 +1746,7 @@ document.addEventListener('input', ev => {
   if (el.dataset.comp){ s.comp[el.dataset.comp] = el.dataset.comp === 'format' ? +el.value : el.value; touch(s); if (el.dataset.comp === 'format'){ renderSession($('#app')); return; } refreshComp(); return; }
   if (el.dataset.ser !== undefined){ s.comp.series = s.comp.series || []; s.comp.series[+el.dataset.ser] = el.value; touch(s); refreshComp(); }
 });
+document.addEventListener('change', ev => { if (ev.target.dataset.goal) setTimeout(() => { if (S.view === 'progress'){ const y = window.scrollY; render(); window.scrollTo(0, y); } }, 0); });
 let toastT; function toast(m){ const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
 
 // ---------- scanning ----------
@@ -1812,10 +1889,13 @@ function renderProgress(app){
   const st = groupStats(allShots);
   const hasData = pPts.length || cPts.length || ses.some(s => s.ratings && Object.keys(s.ratings).length);
   app.innerHTML = `<div class="wrap"><header class="top"><h1>Progress<small>Average points per shot</small></h1>${storageChip()}</header>
+    ${goalCard()}
     ${!hasData ? `<div class="panel empty">Your progress appears here once you have practices with at least 5 shots or competitions with a final score.</div>` : ''}
     ${pPts.length ? `<div class="section"><p class="eyebrow">Practice · average per shot</p><div class="panel">${lineChart([{pts: pPts, color: 'var(--ink)'}], {label: 'Practice average per shot over time', first: shortD(prac[0].date), last: shortD(prac[prac.length - 1].date)})}</div></div>` : ''}
     ${cPts.length ? `<div class="section"><p class="eyebrow">Competitions · final score per shot</p><div class="panel">${lineChart([{pts: cPts, color: 'var(--accent)', square: true}], {label: 'Competition score per shot over time', first: shortD(comps[0].date), last: shortD(comps[comps.length - 1].date)})}
       <div class="legend">${comps.slice(-6).reverse().map(s => `<span class="mono">${esc(shortD(s.date))} ${esc(s.comp.finalScore)}/${s.comp.format * 10}</span>`).join('')}</div></div></div>` : ''}
+    ${seriesAnalysis()}
+    ${cPts.length ? fieldCompare() : ''}
     ${ratingChart()}
     ${(() => { const ms = ses.flatMap(s => s.shots).filter(z => z.tk && Object.keys(z.tk).length); return ms.length >= 10 ? `<div class="section"><div class="panel">${taskInsight(ses.flatMap(s => s.shots), `Shot tasks · ${ms.length} marked shots`)}</div></div>` : ''; })()}
     ${allShots.length ? `<div class="section"><p class="eyebrow">All practice shots · ${allShots.length}</p><div class="panel">
@@ -1843,6 +1923,7 @@ function renderData(app){
       <p>${cloud.user ? 'Your sessions save to your Google account automatically. A backup file is optional extra safety.' : 'Your sessions are saved on this phone, inside this app. Export a backup now and then (for example to Google Drive or Files) so you can restore them if you change phone.'}</p>
       <div class="row"><button class="btn primary" data-act="expjson">Export backup (.json)</button><button class="btn" data-act="expcsv">Sessions (.csv)</button><button class="btn" data-act="expshots">All shots (.csv)</button><button class="btn" data-act="import">Import backup file</button><button class="btn" data-act="paste">Paste backup text</button></div>
       <div id="pasteBox"></div>
+      ${cloud.user ? '' : `<label class="f" style="margin-top:12px;max-width:340px">Remind me to back up<select id="bk_remind" data-remind="1">${REMIND.map(([k, l]) => `<option value="${k}" ${(S.settings.remind || 'comp') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
       <div id="expFallback"></div>
     </div></div>
     <div class="section"><p class="eyebrow">Getting a good scan</p><div class="panel prose"><ul>
