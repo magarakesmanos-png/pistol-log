@@ -141,7 +141,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px}
 /* tabs */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .tabs button{border:0;background:transparent;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
 .tabs button svg{width:22px;height:22px}
 .tabs button[aria-current="page"]{color:var(--accent)}
@@ -226,6 +226,29 @@ table.tkin small{color:var(--muted);font-size:11px}
 .plinkt{border:0;background:none;text-align:left;padding:0;min-width:0}
 .pchips{display:flex;flex-wrap:wrap;gap:6px}
 .pchips button{border:1px dashed var(--warn);color:var(--warn);background:transparent;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:500}
+.bar{height:8px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .2s}
+.checks{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.ck{display:flex;gap:8px;align-items:center}
+.ck>button:first-child{flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:11px 12px;font-size:15px}
+.ck .box{flex:none;width:24px;height:24px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;color:#fff}
+.ck.on>button:first-child{color:var(--muted);text-decoration:line-through}
+.ck.on .box{background:var(--good);border-color:var(--good)}
+.clock{margin-top:6px;border-radius:14px;padding:20px 16px;text-align:center;background:var(--surface);border:1px solid var(--line)}
+.clock .ph{font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:13px;color:var(--muted)}
+.clock .big{font-family:var(--f-display);font-weight:700;font-size:72px;line-height:1;margin:6px 0;font-variant-numeric:tabular-nums}
+.clock.work{border-color:var(--good)} .clock.work .ph{color:var(--good)}
+.clock.rest .ph,.clock.prep .ph{color:var(--warn)}
+.clock.late{border-color:var(--accent)} .clock.late .ph{color:var(--accent)}
+.drybig{min-height:56px;font-size:18px}
+.shotbtn{width:100%;min-height:110px;margin-top:14px;font-size:30px;font-family:var(--f-display);flex-direction:column;gap:2px}
+.shotbtn small{font-family:var(--f-body);font-size:14px;font-weight:500;opacity:.85}
+.stat.due{border-left-color:var(--accent)} .stat.due .v{color:var(--accent)}
+.item.drow{grid-template-columns:auto 1fr auto;align-items:center}
+.item.drow .btn{min-height:36px;padding:6px 12px}
+.evnote{border:0;border-bottom:1px dashed var(--line);background:transparent;width:100%;padding:3px 0;font-size:13.5px;margin-top:2px}
+.item input[type=date]{border:0;background:transparent;color:var(--muted);font-size:13px;padding:0}
+.chip.ok{color:var(--good)} .chip.warn{color:var(--warn)}
 .probbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:14px;margin-bottom:12px;background:transparent;width:100%;text-align:left;font-weight:500}
 @media (max-width:520px){
   .kpis{grid-template-columns:repeat(2,1fr)}
@@ -238,6 +261,7 @@ table.tkin small{color:var(--muted);font-size:11px}
 <nav class="tabs" aria-label="Main"><div class="in">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Log</button>
   <button data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h10l3 3v15H6z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg>Notes</button>
+  <button data-tab="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Train</button>
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>Progress</button>
   <button data-tab="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>Data</button>
 </div></nav>
@@ -646,7 +670,7 @@ const isTyping = () => { const a = document.activeElement; return a && (a.tagNam
 
 // ---------- sessions ----------
 function newSession(type){
-  const s = {id: 'ses_' + uid(), type, date: today(), title: type === 'practice' ? 'Practice' : '', location: '', notes: '', shots: [], createdAt: Date.now(), updatedAt: Date.now()};
+  const s = {id: 'ses_' + uid(), type, date: today(), title: type === 'practice' ? 'Practice' : '', location: '', notes: '', shots: [], pellet: equip().pellet || '', createdAt: Date.now(), updatedAt: Date.now()};
   if (type === 'competition') s.comp = {event: '', venue: '', format: 60, finalScore: '', innerTens: '', series: [], placement: '', finalDecimal: ''};
   touch(s); S.cur = s.id; S.view = 'session'; ui.reset(); render(); window.scrollTo(0, 0);
 }
@@ -657,6 +681,8 @@ function sessionScore(s){
     const st = groupStats(s.shots); return st.n ? {main: String(st.total), sub: `${st.n} shots`, avg: st.avg} : {main: '—', sub: 'no score', avg: null};
   }
   const st = groupStats(s.shots);
+  if (!st.n && s.sim && s.sim.series.length){ const t = s.sim.series.reduce((a, b) => a + b, 0); return {main: String(t), sub: `sim · ${s.sim.series.length * 10} sh`, avg: t / (s.sim.series.length * 10)}; }
+  if (!st.n && s.dryCount) return {main: String(s.dryCount), sub: 'dry shots', avg: null};
   return st.n ? {main: String(st.total), sub: `${st.n} sh · ${fmt2(st.avg)}`, avg: st.avg} : {main: '—', sub: 'no shots', avg: null};
 }
 function exampleSession(){
@@ -778,7 +804,7 @@ function storageChip(){
 }
 function updateChip(){ document.querySelectorAll('.chip.st').forEach(el => { el.outerHTML = storageChip(); }); }
 function render(){
-  const tab = S.view === 'session' ? 'home' : (S.view === 'note' || S.view === 'manual') ? 'notes' : S.view;
+  const tab = S.view === 'session' ? 'home' : (S.view === 'note' || S.view === 'manual') ? 'notes' : ['check', 'checkedit', 'drilledit', 'timer', 'sim'].includes(S.view) ? 'train' : S.view;
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
   const app = $('#app');
   if (S.view === 'session' && curSession()) return renderSession(app);
@@ -786,6 +812,12 @@ function render(){
   if (S.view === 'note'){ renderNote(app); growTitle(); return; }
   if (S.view === 'notes') return renderNotes(app);
   if (S.view === 'manual') return renderManual(app);
+  if (S.view === 'train') return renderTrain(app);
+  if (S.view === 'check') return renderChecklist(app);
+  if (S.view === 'checkedit') return renderChecklistEdit(app);
+  if (S.view === 'drilledit') return renderDrillEdit(app);
+  if (S.view === 'timer'){ renderTimer(app); keepAwake(TIMER.phase === 'work' || TIMER.phase === 'rest'); return; }
+  if (S.view === 'sim'){ renderSim(app); if (SIM && SIM.phase !== 'done'){ keepAwake(true); simTick(); } return; }
   if (S.view === 'progress') return renderProgress(app);
   if (S.view === 'data') return renderData(app);
   renderHome(app);
@@ -818,6 +850,7 @@ function renderHome(app){
     ${S.loadNote ? `<div class="warnbox" style="margin-bottom:12px">${esc(S.loadNote)}</div>` : ''}
     ${FIREBASE_CONFIG && cloud.ready && !cloud.user ? `<div class="warnbox row" style="margin-bottom:12px;justify-content:space-between"><span>Sign in with Google to save your sessions automatically.</span><button class="btn" data-act="signin">Sign in</button></div>` : ''}
     ${(() => { const due = backupDue(); if (due === null) return ''; return `<div class="warnbox row" style="margin-bottom:12px;justify-content:space-between"><span>${due ? `Last backup ${agoText(due)}.` : 'You haven’t made a backup yet.'} Save one to Google Drive so you don’t lose your sessions and notes.</span><button class="btn" data-act="backupnow">Back up now</button></div>`; })()}
+    ${greaseStatus().due ? `<button class="probbar" data-tab="train"><span>About ${greaseStatus().n} shots since you greased the O-rings. The manual says every 1000.</span><span aria-hidden="true">→</span></button>` : ''}
     ${(() => { const k = openProblems().length; return k ? `<button class="probbar" data-act="showopen"><span>${k} open problem${k > 1 ? 's' : ''} in your notebook</span><span aria-hidden="true">→</span></button>` : ''; })()}
     <div class="newrow">
       <button class="newbtn" data-new="practice"><b>New practice</b><span>Free shooting, any number of shots</span></button>
@@ -857,6 +890,7 @@ function renderSession(app){
         <label class="f">Inner tens<input id="c_x" data-comp="innerTens" inputmode="numeric" value="${esc(c.innerTens)}" placeholder="e.g. 14"></label>
         <label class="f">Placement<input id="c_place" data-comp="placement" inputmode="numeric" value="${esc(c.placement)}" placeholder="e.g. 5"></label>
         <label class="f">Final (decimal)<input id="c_fdec" data-comp="finalDecimal" inputmode="decimal" value="${esc(c.finalDecimal)}" placeholder="If you shot a final"></label>
+        <label class="f">Pellets<input id="c_pel" data-field="pellet" value="${esc(s.pellet || '')}" placeholder="Brand, batch"></label>
       </div>
       <p class="eyebrow" style="margin-top:16px">Series of 10 <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></p>
       <div class="series">${ser}</div>
@@ -871,8 +905,9 @@ function renderSession(app){
       <div class="grow" style="min-width:0"><span class="chip">${comp ? 'Competition' : 'Practice'}${ro ? ' · Example' : ''}</span></div>${storageChip()}</header>
     ${ro ? '<div class="warnbox" style="margin-bottom:12px">Example session. Nothing here is saved. Go back and start a practice to record your own shots.</div>' : ''}
     <input class="titlein" id="s_title" data-field="title" value="${esc(s.title)}" placeholder="${comp ? 'Competition name' : 'Practice name'}" ${ro ? 'readonly' : ''} aria-label="Session name">
-    ${!comp ? `<div class="meta" style="margin-top:8px"><label class="f">Date<input id="s_date" type="date" data-field="date" value="${esc(s.date)}" ${ro ? 'readonly' : ''}></label><label class="f">Place<input id="s_loc" data-field="location" value="${esc(s.location)}" placeholder="Range" ${ro ? 'readonly' : ''}></label></div>` : ''}
+    ${!comp ? `<div class="meta" style="margin-top:8px"><label class="f">Date<input id="s_date" type="date" data-field="date" value="${esc(s.date)}" ${ro ? 'readonly' : ''}></label><label class="f">Place<input id="s_loc" data-field="location" value="${esc(s.location)}" placeholder="Range" ${ro ? 'readonly' : ''}></label><label class="f">Pellets<input id="s_pel" data-field="pellet" value="${esc(s.pellet || '')}" placeholder="Brand, batch" ${ro ? 'readonly' : ''}></label></div>` : ''}
     <div class="section">${head}</div>
+    ${drillCard(s)}${simCard(s)}
     ${compBlock}
     <div class="section"><p class="eyebrow">${comp ? 'Shot plot (optional)' : 'Target'}</p>
       <div class="tgtbox" id="tgt"></div>
@@ -1058,6 +1093,249 @@ function tasksEditor(){
   </div></div>`;
 }
 function saveSettings(){ S.settings.updatedAt = Date.now(); writeCache(); }
+
+// ---------- train: checklists, interval timer, drills, match simulator, equipment ----------
+const DEFAULT_CHECKLISTS = [
+  {id: 'cl_warm', name: 'Warm-up', items: [
+    'Run in place, 1–2 minutes', 'Ankle circles, 15 each direction, each foot', 'Knee circles, 20 each direction', 'Knee raises, 10 each leg',
+    'Hip rotations, 20 each direction', 'Trunk rotations, 15 each side', 'Trunk side bends, 15 each side',
+    'Shoulder raises: right, left, both, 10 each', 'Shoulders back and front, 15', 'Shoulder rotations, 15 each direction',
+    'Neck “yes”, slowly, 10', 'Neck “no”, slowly, 10', 'Neck side bends, slowly, 10 each', 'Straight-arm circles, tight to wide, 10 each direction',
+    'Elbow-on-palm rotations, 10 each', 'Wrist rotations, hands clasped, 10 each direction', 'Fast hands open and close, 10',
+    'Fists up and down, palms down, 10 each direction', 'Fists up and down, palms to the side, 10 each direction',
+    'Forearm pronations, palms up, 10', 'Forearm supinations, palms back, 10',
+    'Holds, alternate arms (timer 15x15s)', 'Dry fire for the discipline', 'Mental warm-up']},
+  {id: 'cl_routine', name: 'Shot routine', items: [
+    'Look in front of me', 'Inhale; near the end turn my head to the top of the target', 'Exhaling, raise to ready directly. Check the grip',
+    'Check balance', 'Inhaling, raise a bit above the black', 'Exhaling, check the sights while looking at the target', 'Check balance',
+    'Smaller inhale', 'Lower slowly while exhaling', 'At the aiming zone: stop exhaling, focus on the front sight, take up the first stage',
+    'As stability comes, release the shot', 'Follow through for a few seconds', 'Lower the pistol']},
+  {id: 'cl_kit', name: 'Match bag', items: ['Pistol and grip', 'Pellets (enough + spare tin)', 'Air cylinders, filled', 'Shooting glasses', 'Ear protection', 'Shoes and clothes', 'Licence and ID', 'Water and snack', 'Notebook / this app charged']}
+];
+const DEFAULT_DRILLS = [
+  {id: 'dr_feet', name: 'Feet together', dry: true, shots: 20, desc: 'Dry fire at a small mark (a rifle target or a sticker) with your feet together. Works on balance.', goal: 'Stay balanced through every shot'},
+  {id: 'dr_eyes', name: 'Eyes closed, eyes open', dry: true, shots: 20, desc: 'Aim, close your eyes and feel your grip, wrist lock and finger on the trigger. Remember the feeling and use it on the next shot with eyes open. Alternate.', goal: 'Same feeling with eyes open'},
+  {id: 'dr_dry30', name: 'Dry fire on a pistol target', dry: true, shots: 30, desc: 'Normal dry fire with your full shot routine.', goal: 'Full routine on every shot'},
+  {id: 'dr_blank', name: 'Blank target', dry: false, shots: 20, desc: 'Shoot at the back of a target with no aiming mark. Judge the group, not the score. Works on trigger and holding without chasing the centre.', goal: 'Tight group anywhere'},
+  {id: 'dr_series', name: 'Match series', dry: false, shots: 10, goalAvg: 9.3, desc: 'One series of 10 with full match routine, as if it counts.', goal: '93 or more'}
+];
+const checklists = () => S.settings.checklists || DEFAULT_CHECKLISTS;
+const drills = () => S.settings.drills || DEFAULT_DRILLS;
+const equip = () => (S.settings.equip = S.settings.equip || {pellet: '', cylDate: '', events: []});
+const RUN = {cl: null, done: {}};     // checklist being ticked (not saved)
+const TIMER = {reps: 15, work: 15, rest: 15, i: 0, phase: 'idle', end: 0, t: null, paused: 0};
+const SIM_KEY = 'apl.sim';
+let SIM = (() => { try { return JSON.parse(localStorage.getItem(SIM_KEY) || 'null'); } catch (e){ return null; } })();
+const saveSim = () => { try { SIM ? localStorage.setItem(SIM_KEY, JSON.stringify(SIM)) : localStorage.removeItem(SIM_KEY); } catch (e){} };
+let tickT = null, wake = null;
+async function keepAwake(on){ try { if (on && !wake && navigator.wakeLock){ wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } else if (!on && wake){ await wake.release(); wake = null; } } catch (e){} }
+let actx = null;
+function beep(f, ms, n){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); for (let k = 0; k < (n || 1); k++){ const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + k * (ms / 1000 + 0.08); o.frequency.value = f; g.gain.setValueAtTime(0.25, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + ms / 1000); o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + ms / 1000); } } catch (e){} try { navigator.vibrate && navigator.vibrate(ms); } catch (e){} }
+const mmss = ms => { ms = Math.max(0, Math.round(ms / 1000)); const h = Math.floor(ms / 3600), m = Math.floor(ms % 3600 / 60), s = ms % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+const parseTimer = txt => { const m = /timer\s*(\d+)\s*[x×]\s*(\d+)\s*s/i.exec(txt || ''); return m ? {reps: +m[1], work: +m[2]} : null; };
+const cleanItem = txt => String(txt).replace(/\s*\(timer[^)]*\)/i, '');
+
+// shots fired since a date, for the O-ring reminder (competitions count their format)
+function shotsSince(date){
+  return allSessions().filter(s => !date || (s.date || '') > date).reduce((a, s) => a + (s.type === 'competition' ? (+s.comp?.format || 60) : (s.sim ? s.sim.shots : (s.drill && drills().find(d => d.id === s.drill)?.dry ? 0 : s.shots.length))), 0);
+}
+function greaseStatus(){ const e = equip().events.filter(x => x.type === 'grease').sort((a, b) => b.date.localeCompare(a.date))[0]; const n = shotsSince(e ? e.date : null); return {last: e, n, due: !!e && n >= 1000}; }
+
+function renderTrain(app){
+  const sim = SIM && SIM.phase !== 'done';
+  const ds = drills().map(d => { const done = allSessions().filter(s => s.drill === d.id); return {d, n: done.length, last: done[0]}; });
+  const eq = equip(), gs = greaseStatus(), lastRefill = eq.events.filter(x => x.type === 'refill').sort((a, b) => b.date.localeCompare(a.date))[0];
+  const cylLeft = eq.cylDate ? (new Date(eq.cylDate + 'T12:00') - Date.now()) / (365.25 * 864e5) : null;
+  app.innerHTML = `<div class="wrap">
+    <header class="top"><h1>Train<small>Routines, drills and match practice</small></h1>${storageChip()}</header>
+    ${sim ? `<button class="probbar" data-go="sim"><span>Match simulation running · ${SIM.phase === 'prep' ? 'preparation' : `${SIM.shots}/${SIM.format} shots`}</span><span aria-hidden="true">→</span></button>` : ''}
+    <div class="newrow">
+      <button class="newbtn" data-go="sim"><b>Match simulator</b><span>Real match clock, series and pace</span></button>
+      <button class="newbtn" data-go="timer"><b>Hold timer</b><span>${TIMER.reps} × ${TIMER.work} s, alternate arms</span></button>
+    </div>
+    <div class="section"><p class="eyebrow">Checklists</p><div class="list">
+      ${checklists().map(c => `<button class="item note" data-cl="${c.id}"><span class="tag nt">✓</span><span style="min-width:0"><div class="t">${esc(c.name)}</div><div class="m">${c.items.length} steps${S.settings.clDone && S.settings.clDone[c.id] ? ` · last done ${esc(shortDate(S.settings.clDone[c.id]))}` : ''}</div></span></button>`).join('')}
+    </div><button class="btn" data-act="cladd" style="margin-top:10px">${ICON.plus}New checklist</button></div>
+    <div class="section"><p class="eyebrow">Drills</p><div class="list">
+      ${ds.map(({d, n, last}) => `<div class="item note drow"><span class="tag nt ${d.dry ? '' : 'c'}">${d.dry ? 'D' : 'L'}</span>
+        <button class="plinkt" data-dredit="${d.id}"><div class="t">${esc(d.name)}</div><div class="m">${d.dry ? 'Dry fire' : 'Live fire'} · ${d.shots} shots${n ? ` · done ${n}× · last ${esc(shortDate(new Date(last.date + 'T12:00').getTime()))}` : ''}</div><div class="sn">${esc(snippet(d.desc, 100))}</div></button>
+        <button class="btn primary" data-drstart="${d.id}">Start</button></div>`).join('')}
+    </div><button class="btn" data-act="dradd" style="margin-top:10px">${ICON.plus}New drill</button></div>
+    <div class="section"><p class="eyebrow">Pistol & equipment</p><div class="panel">
+      <div class="stats">
+        <div class="stat ${gs.due ? 'due' : ''}"><div class="l">O-ring grease (every 1000 shots)</div><div class="v">${gs.last ? `~${gs.n} shots since ${esc(shortDate(new Date(gs.last.date + 'T12:00').getTime()))}` : 'not recorded yet'}</div></div>
+        <div class="stat"><div class="l">Last cylinder refill</div><div class="v">${lastRefill ? esc(shortDate(new Date(lastRefill.date + 'T12:00').getTime())) : '—'}</div></div>
+        <div class="stat ${cylLeft != null && cylLeft < 1 ? 'due' : ''}"><div class="l">Cylinder must be retired</div><div class="v">${eq.cylDate ? `${esc(shortDate(new Date(eq.cylDate + 'T12:00').getTime()))}${cylLeft < 1 ? ' · soon' : ''}` : '—'}</div></div>
+      </div>
+      <div class="meta" style="margin-top:12px">
+        <label class="f">Pellets I use now<input id="eq_pellet" data-eq="pellet" value="${esc(eq.pellet)}" placeholder="Brand, type, batch"></label>
+        <label class="f">Cylinder disposal date<input id="eq_cyl" type="date" data-eq="cylDate" value="${esc(eq.cylDate)}"></label>
+      </div>
+      <p class="hint">New sessions record the pellets you set here. The disposal date is printed on the cylinder (10 years after production).</p>
+      <p class="eyebrow" style="margin-top:12px">Log</p>
+      <div class="row"><button class="btn" data-eqlog="grease">Greased O-rings</button><button class="btn" data-eqlog="refill">Refilled cylinder</button><button class="btn" data-eqlog="clean">Cleaned barrel</button><button class="btn" data-eqlog="other">Other</button></div>
+      ${eq.events.length ? `<div class="list" style="margin-top:10px">${eq.events.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12).map(e => `<div class="item note plink"><span class="tag nt">${{grease: 'G', refill: 'A', clean: 'C', other: '•'}[e.type]}</span>
+        <span style="min-width:0"><div class="t">${{grease: 'Greased O-rings', refill: 'Refilled cylinder', clean: 'Cleaned barrel', other: 'Other'}[e.type]}</div><div class="m"><input type="date" data-evdate="${e.id}" value="${esc(e.date)}" aria-label="Date"></div><input class="evnote" data-evnote="${e.id}" value="${esc(e.note || '')}" placeholder="Note (optional)"></span>
+        <button class="iconbtn" data-evdel="${e.id}" aria-label="Delete entry">✕</button></div>`).join('')}</div>` : ''}
+    </div></div>
+  </div>`;
+}
+function renderChecklist(app){
+  const c = checklists().find(x => x.id === RUN.cl); if (!c){ S.view = 'train'; return renderTrain(app); }
+  const done = c.items.filter((_, i) => RUN.done[i]).length;
+  app.innerHTML = `<div class="wrap">
+    <header class="top"><button class="iconbtn" data-go="train" aria-label="Back">${ICON.back}</button><div class="grow"><span class="chip">${done} of ${c.items.length}</span></div><button class="btn" data-act="cledit">Edit</button></header>
+    <h2 class="mtitle">${esc(c.name)}</h2>
+    <div class="bar"><i style="width:${c.items.length ? done / c.items.length * 100 : 0}%"></i></div>
+    <div class="checks">${c.items.map((it, i) => { const tm = parseTimer(it); return `<div class="ck ${RUN.done[i] ? 'on' : ''}"><button data-ck="${i}" aria-pressed="${!!RUN.done[i]}"><span class="box">${RUN.done[i] ? '✓' : ''}</span><span>${esc(cleanItem(it))}</span></button>${tm ? `<button class="btn" data-tmstart="${tm.reps}x${tm.work}">Timer ${tm.reps}×${tm.work}s</button>` : ''}</div>`; }).join('')}</div>
+    <div class="row" style="margin-top:16px"><button class="btn primary" data-act="cldone" ${done ? '' : 'disabled'}>Finish</button><button class="btn" data-act="clreset">Untick all</button></div>
+  </div>`;
+}
+function renderChecklistEdit(app){
+  const c = checklists().find(x => x.id === RUN.cl);
+  app.innerHTML = `<div class="wrap">
+    <header class="top"><button class="iconbtn" data-act="cleditdone" aria-label="Done">${ICON.back}</button><div class="grow"><span class="chip">Edit checklist</span></div></header>
+    <input class="titlein" id="cl_name" value="${esc(c.name)}" placeholder="Checklist name" aria-label="Checklist name">
+    <label class="f" for="cl_items" style="margin-top:12px">Steps, one per line</label>
+    <textarea id="cl_items" style="min-height:360px;margin-top:6px">${esc(c.items.join('\n'))}</textarea>
+    <p class="hint">To add a timer to a step, write for example “(timer 15x15s)” for 15 holds of 15 seconds.</p>
+    <div class="row" style="margin-top:12px"><button class="btn primary" data-act="cleditdone">Save</button><button class="btn danger" data-act="cldel">Delete checklist</button></div><div id="clDelConfirm"></div>
+  </div>`;
+}
+function renderDrillEdit(app){
+  const d = drills().find(x => x.id === S.curDrill); if (!d){ S.view = 'train'; return renderTrain(app); }
+  app.innerHTML = `<div class="wrap">
+    <header class="top"><button class="iconbtn" data-act="dreditdone" aria-label="Done">${ICON.back}</button><div class="grow"><span class="chip">Drill</span></div><button class="btn primary" data-drstart="${d.id}">Start</button></header>
+    <input class="titlein" id="dr_name" value="${esc(d.name)}" placeholder="Drill name" aria-label="Drill name">
+    <div class="meta" style="margin-top:10px">
+      <label class="f">Type<select id="dr_dry"><option value="1" ${d.dry ? 'selected' : ''}>Dry fire</option><option value="0" ${!d.dry ? 'selected' : ''}>Live fire</option></select></label>
+      <label class="f">Shots<input id="dr_shots" inputmode="numeric" value="${d.shots}"></label>
+      <label class="f">Target average per shot (live, optional)<input id="dr_avg" inputmode="decimal" value="${d.goalAvg || ''}" placeholder="e.g. 9.3"></label>
+    </div>
+    <label class="f" for="dr_desc" style="margin-top:10px">How to do it</label><textarea id="dr_desc" style="margin-top:6px">${esc(d.desc)}</textarea>
+    <label class="f" for="dr_goal" style="margin-top:10px">Goal</label><input id="dr_goal" value="${esc(d.goal || '')}" style="border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 10px;width:100%;margin-top:6px">
+    <div class="row" style="margin-top:14px"><button class="btn primary" data-act="dreditdone">Save</button><button class="btn danger" data-act="drdel">Delete drill</button></div><div id="drDelConfirm"></div>
+  </div>`;
+}
+function saveDrillForm(){
+  const d = drills().find(x => x.id === S.curDrill); if (!d || !$('#dr_name')) return;
+  S.settings.drills = drills();
+  Object.assign(d, {name: $('#dr_name').value.trim() || 'Drill', dry: $('#dr_dry').value === '1', shots: Math.max(1, parseInt($('#dr_shots').value) || 10), goalAvg: parseFloat($('#dr_avg').value) || null, desc: $('#dr_desc').value, goal: $('#dr_goal').value});
+  saveSettings();
+}
+function startDrill(id){
+  const d = drills().find(x => x.id === id); if (!d) return;
+  const s = {id: 'ses_' + uid(), type: 'practice', date: today(), title: d.name, location: '', notes: '', shots: [], drill: d.id, dryCount: 0, createdAt: Date.now(), updatedAt: Date.now(), pellet: equip().pellet || ''};
+  touch(s); S.cur = s.id; S.view = 'session'; ui.reset(); render(); window.scrollTo(0, 0);
+}
+function drillCard(s){
+  const d = drills().find(x => x.id === s.drill); if (!d) return '';
+  const st = groupStats(s.shots), n = d.dry ? (s.dryCount || 0) : st.n, pct = Math.min(1, n / d.shots);
+  const met = d.dry ? n >= d.shots : (d.goalAvg && st.n >= d.shots ? st.avg >= d.goalAvg : null);
+  return `<div class="section"><div class="panel drill">
+    <p class="eyebrow" style="margin:0 0 4px">Drill · ${d.dry ? 'dry fire' : 'live fire'}</p>
+    <p style="margin:0 0 8px">${esc(d.desc)}</p>${d.goal ? `<p class="hint" style="margin:0 0 10px">Goal: <b>${esc(d.goal)}</b></p>` : ''}
+    <div class="bar"><i style="width:${pct * 100}%"></i></div>
+    <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mono">${n} / ${d.shots} shots${!d.dry && d.goalAvg && st.n ? ` · avg ${fmt2(st.avg)} (target ${d.goalAvg})` : ''}</span>
+      ${met === true ? '<span class="chip ok"><span class="dot"></span>Done</span>' : met === false ? '<span class="chip warn"><span class="dot"></span>Below target</span>' : ''}</div>
+    ${d.dry && !s.example ? `<div class="row" style="margin-top:10px"><button class="btn primary grow drybig" data-act="dryplus">+1 dry shot</button><button class="btn" data-act="dryminus" aria-label="Remove one">−1</button></div>` : ''}
+  </div></div>`;
+}
+// ----- hold timer -----
+function renderTimer(app){
+  const T = TIMER, running = T.phase !== 'idle' && T.phase !== 'done';
+  const left = T.paused || (T.end ? T.end - Date.now() : T.work * 1000);
+  const arm = T.i % 2 === 0 ? 'Right arm' : 'Left arm';
+  app.innerHTML = `<div class="wrap">
+    <header class="top"><button class="iconbtn" data-act="tmback" aria-label="Back">${ICON.back}</button><div class="grow"><span class="chip">Hold timer</span></div></header>
+    <div class="clock ${T.phase}"><div class="ph">${T.phase === 'work' ? 'Hold · ' + arm : T.phase === 'rest' ? 'Rest · next ' + (T.i % 2 === 0 ? 'right' : 'left') : T.phase === 'done' ? 'Done' : 'Ready'}</div>
+      <div class="big" id="tmLeft">${T.phase === 'done' ? '✓' : mmss(left)}</div><div class="mono">Hold ${Math.min(T.i + (T.phase === 'rest' ? 0 : 1), T.reps)} of ${T.reps}</div></div>
+    ${!running ? `<div class="meta" style="margin-top:14px">
+      <label class="f">Holds<input id="tm_reps" inputmode="numeric" value="${T.reps}"></label>
+      <label class="f">Hold (s)<input id="tm_work" inputmode="numeric" value="${T.work}"></label>
+      <label class="f">Rest (s)<input id="tm_rest" inputmode="numeric" value="${T.rest}"></label></div>` : ''}
+    <div class="row" style="margin-top:14px">${!running ? `<button class="btn primary grow drybig" data-act="tmgo">${T.phase === 'done' ? 'Again' : 'Start'}</button>` : `<button class="btn grow drybig" data-act="tmpause">${T.paused ? 'Resume' : 'Pause'}</button><button class="btn danger" data-act="tmstop">Stop</button>`}</div>
+    <p class="hint">A beep starts each hold and each rest. Holds alternate right and left arm. Keep the screen on.</p>
+  </div>`;
+}
+function tmTick(){
+  const T = TIMER; clearTimeout(tickT);
+  if (T.phase === 'idle' || T.phase === 'done' || T.paused) return;
+  const left = T.end - Date.now();
+  if (left <= 0){
+    if (T.phase === 'work'){ T.i++; if (T.i >= T.reps){ T.phase = 'done'; beep(880, 500, 3); keepAwake(false); if (S.view === 'timer') render(); return; } T.phase = 'rest'; T.end = Date.now() + T.rest * 1000; beep(440, 250); }
+    else { T.phase = 'work'; T.end = Date.now() + T.work * 1000; beep(880, 250, 2); }
+    if (S.view === 'timer') render();
+  } else if (S.view === 'timer'){ const el = $('#tmLeft'); if (el) el.textContent = mmss(left); }
+  tickT = setTimeout(tmTick, 250);
+}
+// ----- match simulator -----
+const simMinutes = (n, paper) => n === 60 ? (paper ? 90 : 75) : n === 40 ? (paper ? 60 : 50) : Math.round(n * (paper ? 1.5 : 1.25));
+function renderSim(app){
+  if (!SIM || SIM.phase === 'done'){
+    const f = (SIM && SIM.format) || 60;
+    app.innerHTML = `<div class="wrap">
+      <header class="top"><button class="iconbtn" data-go="train" aria-label="Back">${ICON.back}</button><div class="grow"><span class="chip">Match simulator</span></div></header>
+      <h2 class="mtitle">Shoot a practice match</h2>
+      <p class="prose">Runs the real match clock: 15 minutes of preparation and sighters, then the match time. Tap <b>Shot</b> after every competition shot and enter each series score. You see whether you are ahead of or behind the pace.</p>
+      <div class="meta">
+        <label class="f">Format<select id="sim_f">${[60, 40, 30, 20].map(n => `<option value="${n}" ${n === f ? 'selected' : ''}>${n} shots</option>`).join('')}</select></label>
+        <label class="f">Targets<select id="sim_p"><option value="0">Electronic</option><option value="1">Paper (more time)</option></select></label>
+        <label class="f">Preparation<select id="sim_prep"><option value="15">15 min with sighters</option><option value="0">Skip, start the match</option></select></label>
+      </div>
+      <button class="btn primary drybig" style="width:100%;margin-top:14px" data-act="simgo">Start</button>
+    </div>`;
+    return;
+  }
+  const now = Date.now(), total = SIM.minutes * 60e3;
+  if (SIM.phase === 'prep'){
+    const left = SIM.prepEnd - now;
+    app.innerHTML = `<div class="wrap">
+      <header class="top"><button class="iconbtn" data-go="train" aria-label="Back">${ICON.back}</button><div class="grow"><span class="chip">Preparation & sighters</span></div></header>
+      <div class="clock prep"><div class="ph">Preparation</div><div class="big" id="simLeft">${mmss(left)}</div><div class="mono">${SIM.sighters} sighters</div></div>
+      <div class="row" style="margin-top:14px"><button class="btn grow drybig" data-act="simsighter">+1 sighter</button><button class="btn primary drybig grow" data-act="simmatch">Start match</button></div>
+      <button class="btn danger" data-act="simstop" style="margin-top:10px">Stop simulation</button><div id="simStopConfirm"></div>
+    </div>`;
+    return;
+  }
+  const used = (SIM.pausedAt || now) - SIM.start - (SIM.pauseTotal || 0), left = total - used;
+  const expect = used / total * SIM.format, diff = SIM.shots - expect, perShot = SIM.format - SIM.shots ? left / (SIM.format - SIM.shots) : 0;
+  const curSer = Math.floor(SIM.shots / 10), inSer = SIM.shots % 10, needScore = SIM.series.length < Math.floor(SIM.shots / 10);
+  app.innerHTML = `<div class="wrap">
+    <header class="top"><button class="iconbtn" data-go="train" aria-label="Back">${ICON.back}</button><div class="grow"><span class="chip">${SIM.format}-shot match</span></div></header>
+    <div class="clock ${left < 10 * 60e3 ? 'late' : 'work'}"><div class="ph">Match time left</div><div class="big" id="simLeft">${mmss(left)}</div>
+      <div class="mono" id="simPace">${SIM.shots}/${SIM.format} shots · ${Math.abs(diff) < 1 ? 'on pace' : diff > 0 ? `${Math.round(diff)} ahead of pace` : `${Math.round(-diff)} behind pace`} · ${SIM.shots < SIM.format ? mmss(perShot) + ' per shot left' : ''}</div></div>
+    ${needScore ? `<div class="panel" style="margin-top:14px"><label class="f" for="sim_ser">Score of series ${SIM.series.length + 1}</label><div class="row" style="margin-top:6px;flex-wrap:nowrap"><input id="sim_ser" inputmode="numeric" placeholder="e.g. 94" style="border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px;font-size:20px;width:100%;min-width:0"><button class="btn primary" data-act="simser">Save</button></div></div>`
+      : SIM.shots < SIM.format ? `<button class="btn primary shotbtn" data-act="simshot">Shot ${SIM.shots + 1}<small>series ${curSer + 1} · shot ${inSer + 1} of 10</small></button>` : ''}
+    <div class="row" style="margin-top:10px">${SIM.shots ? '<button class="btn" data-act="simundo">Undo shot</button>' : ''}<button class="btn" data-act="simpause">${SIM.pausedAt ? 'Resume clock' : 'Pause clock'}</button>
+      <button class="btn primary" data-act="simfinish">${SIM.shots >= SIM.format && !needScore ? 'Finish and save' : 'End early and save'}</button></div>
+    ${SIM.series.length ? `<p class="eyebrow" style="margin-top:16px">Series</p><div class="series">${SIM.series.map((v, i) => `<div class="ser"><div class="l">S${i + 1}</div><div class="v">${v}</div></div>`).join('')}<div class="ser"><div class="l">Total</div><div class="v">${SIM.series.reduce((a, b) => a + b, 0)}</div></div></div>` : ''}
+    <button class="btn danger" data-act="simstop" style="margin-top:14px">Stop without saving</button><div id="simStopConfirm"></div>
+  </div>`;
+}
+function simTick(){
+  clearTimeout(tickT);
+  if (!SIM || SIM.phase === 'done') return;
+  const now = Date.now();
+  if (SIM.phase === 'prep'){ const left = SIM.prepEnd - now; if (left <= 0){ beep(880, 400, 2); simStartMatch(); return; } const el = $('#simLeft'); if (el) el.textContent = mmss(left); }
+  else { const used = (SIM.pausedAt || now) - SIM.start - (SIM.pauseTotal || 0), left = SIM.minutes * 60e3 - used; const el = $('#simLeft'); if (el) el.textContent = mmss(left);
+    if (!SIM.warned10 && left < 10 * 60e3){ SIM.warned10 = true; saveSim(); beep(660, 300, 2); if (S.view === 'sim') render(); }
+    if (!SIM.warnedEnd && left <= 0){ SIM.warnedEnd = true; saveSim(); beep(440, 700, 3); } }
+  tickT = setTimeout(simTick, 500);
+}
+function simStartMatch(){ SIM.phase = 'match'; SIM.start = Date.now(); SIM.pauseTotal = 0; SIM.pausedAt = null; saveSim(); beep(880, 300); if (S.view === 'sim') render(); simTick(); }
+function simFinish(){
+  const sum = SIM.series.reduce((a, b) => a + b, 0), used = Math.round(((SIM.pausedAt || Date.now()) - SIM.start - (SIM.pauseTotal || 0)) / 60e3);
+  const s = {id: 'ses_' + uid(), type: 'practice', date: today(), title: `Match simulation · ${SIM.format} shots`, location: '', notes: '', shots: [], pellet: equip().pellet || '',
+    sim: {format: SIM.format, minutes: SIM.minutes, used, shots: SIM.shots, sighters: SIM.sighters || 0, series: SIM.series.slice()}, createdAt: Date.now(), updatedAt: Date.now()};
+  touch(s); SIM = null; saveSim(); keepAwake(false); S.cur = s.id; S.view = 'session'; ui.reset(); render(); window.scrollTo(0, 0); toast(sum ? `Saved: ${sum}` : 'Simulation saved');
+}
+function simCard(s){
+  const m = s.sim; if (!m) return ''; const sum = m.series.reduce((a, b) => a + b, 0);
+  return `<div class="section"><div class="panel"><p class="eyebrow" style="margin:0 0 8px">Match simulation</p>
+    <div class="score-hero"><div class="big">${sum || '—'}<small> / ${m.series.length * 100 || m.format * 10}</small></div><div class="sub"><span><b>${m.shots}</b>shots</span><span><b>${m.used} min</b>of ${m.minutes}</span><span><b>${m.sighters}</b>sighters</span></div></div>
+    ${m.series.length ? `<div class="series" style="margin-top:10px">${m.series.map((v, i) => `<div class="ser"><div class="l">S${i + 1}</div><div class="v">${v}</div></div>`).join('')}</div>` : ''}</div></div>`;
+}
 
 // ---------- notebook: technique notes and problems ----------
 const NOTE_CATS = [
@@ -1302,11 +1580,45 @@ document.addEventListener('click', ev => {
   if (t.dataset.manual){ S.curManual = t.dataset.manual; S.view = 'manual'; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.ncat){ NB.cat = t.dataset.ncat; render(); return; }
   if (t.dataset.nstatus){ const n = S.notes[S.curNote]; n.status = t.dataset.nstatus; n.solvedAt = n.status === 'solved' ? Date.now() : null; touchNote(n); render(); toast(n.status === 'solved' ? 'Marked as solved' : 'Marked as still a problem'); return; }
+  if (t.dataset.go){ S.view = t.dataset.go; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.cl){ if (RUN.cl !== t.dataset.cl){ RUN.cl = t.dataset.cl; RUN.done = {}; } S.view = 'check'; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.ck !== undefined){ RUN.done[t.dataset.ck] = !RUN.done[t.dataset.ck]; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if (t.dataset.tmstart){ const [r, w] = t.dataset.tmstart.split('x').map(Number); Object.assign(TIMER, {reps: r, work: w, rest: w, phase: 'idle', i: 0, end: 0, paused: 0}); TIMER.from = 'check'; S.view = 'timer'; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.dredit){ S.curDrill = t.dataset.dredit; S.view = 'drilledit'; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.drstart){ if (S.view === 'drilledit') saveDrillForm(); return startDrill(t.dataset.drstart); }
+  if (t.dataset.eqlog){ const e = equip(); e.events.push({id: uid(), type: t.dataset.eqlog, date: today(), note: ''}); saveSettings(); render(); toast('Logged for today'); return; }
+  if (t.dataset.evdel){ const e = equip(); e.events = e.events.filter(x => x.id !== t.dataset.evdel); saveSettings(); render(); return; }
   if (t.dataset.tk){ const s = curSession(), z = s && s.shots.find(q => q.id === ui.sel); if (!z) return; z.tk = z.tk || {}; if (z.tk[t.dataset.tk] === t.dataset.tv) delete z.tk[t.dataset.tk]; else z.tk[t.dataset.tk] = t.dataset.tv; touch(s); refreshShots(); return; }
   if (t.dataset.tkcell){ const [zid, tid] = t.dataset.tkcell.split('|'), s = curSession(), z = s && s.shots.find(q => q.id === zid); if (!z || s.example) return; z.tk = z.tk || {}; const order = [undefined, 'y', 'n', 'u'], nx = order[(order.indexOf(z.tk[tid]) + 1) % 4]; if (nx) z.tk[tid] = nx; else delete z.tk[tid]; touch(s); refreshShots(); return; }
   if (t.dataset.link || t.dataset.unlink){ const n = S.notes[t.dataset.link || t.dataset.unlink], s = curSession(); if (!n || !s) return; n.hits = (n.hits || []).filter(x => x !== s.id); if (t.dataset.link) n.hits.push(s.id); touchNote(n); $('#probSec').innerHTML = problemBlock(s); if (t.dataset.link) toast('Linked to this session'); return; }
   if (t.dataset.tqdel){ S.settings.tasks = tasks().filter(x => x.id !== t.dataset.tqdel); saveSettings(); render(); return; }
   const a = t.dataset.act;
+  if (a === 'cladd'){ const c = {id: 'cl_' + uid(), name: 'New checklist', items: []}; S.settings.checklists = [...checklists(), c]; saveSettings(); RUN.cl = c.id; RUN.done = {}; S.view = 'checkedit'; render(); window.scrollTo(0, 0); return; }
+  if (a === 'cledit'){ S.view = 'checkedit'; render(); window.scrollTo(0, 0); return; }
+  if (a === 'cleditdone'){ const c = checklists().find(x => x.id === RUN.cl); if (c && $('#cl_name')){ S.settings.checklists = checklists(); c.name = $('#cl_name').value.trim() || 'Checklist'; c.items = $('#cl_items').value.split('\n').map(x => x.trim()).filter(Boolean); RUN.done = {}; saveSettings(); } S.view = 'check'; render(); return; }
+  if (a === 'cldel'){ $('#clDelConfirm').innerHTML = `<div class="confirm">Delete this checklist? <button class="btn danger" data-act="cldelyes">Delete</button></div>`; return; }
+  if (a === 'cldelyes'){ S.settings.checklists = checklists().filter(x => x.id !== RUN.cl); saveSettings(); S.view = 'train'; render(); return; }
+  if (a === 'cldone'){ S.settings.clDone = S.settings.clDone || {}; S.settings.clDone[RUN.cl] = Date.now(); saveSettings(); RUN.done = {}; S.view = 'train'; render(); toast('Checklist done'); return; }
+  if (a === 'clreset'){ RUN.done = {}; render(); return; }
+  if (a === 'dradd'){ const d = {id: 'dr_' + uid(), name: 'New drill', dry: true, shots: 20, desc: '', goal: ''}; S.settings.drills = [...drills(), d]; saveSettings(); S.curDrill = d.id; S.view = 'drilledit'; render(); window.scrollTo(0, 0); return; }
+  if (a === 'dreditdone'){ saveDrillForm(); S.view = 'train'; render(); return; }
+  if (a === 'drdel'){ $('#drDelConfirm').innerHTML = `<div class="confirm">Delete this drill? Sessions you already did stay. <button class="btn danger" data-act="drdelyes">Delete</button></div>`; return; }
+  if (a === 'drdelyes'){ S.settings.drills = drills().filter(x => x.id !== S.curDrill); saveSettings(); S.view = 'train'; render(); return; }
+  if (a === 'dryplus' || a === 'dryminus'){ const s = curSession(); s.dryCount = Math.max(0, (s.dryCount || 0) + (a === 'dryplus' ? 1 : -1)); touch(s); const y = window.scrollY; renderSession($('#app')); window.scrollTo(0, y); const d = drills().find(x => x.id === s.drill); if (a === 'dryplus' && d && s.dryCount === d.shots){ beep(880, 300, 2); toast('Drill done'); } return; }
+  if (a === 'tmgo'){ const T = TIMER; if (T.phase !== 'done'){ T.reps = Math.max(1, parseInt($('#tm_reps')?.value) || T.reps); T.work = Math.max(3, parseInt($('#tm_work')?.value) || T.work); T.rest = Math.max(0, parseInt($('#tm_rest')?.value) || 0); } T.i = 0; T.paused = 0; T.phase = 'rest'; T.end = Date.now() + 5000; beep(660, 150); render(); tmTick(); return; }
+  if (a === 'tmpause'){ const T = TIMER; if (T.paused){ T.end = Date.now() + T.paused; T.paused = 0; tmTick(); } else { T.paused = Math.max(0, T.end - Date.now()); } render(); return; }
+  if (a === 'tmstop'){ Object.assign(TIMER, {phase: 'idle', i: 0, end: 0, paused: 0}); keepAwake(false); render(); return; }
+  if (a === 'tmback'){ S.view = TIMER.from === 'check' && RUN.cl ? 'check' : 'train'; TIMER.from = null; render(); return; }
+  if (a === 'simgo'){ const f = +$('#sim_f').value, paper = $('#sim_p').value === '1', prep = +$('#sim_prep').value; SIM = {format: f, paper, minutes: simMinutes(f, paper), phase: prep ? 'prep' : 'match', prepEnd: Date.now() + prep * 60e3, sighters: 0, shots: 0, series: [], start: Date.now(), pauseTotal: 0}; saveSim(); beep(660, 150); render(); return; }
+  if (a === 'simsighter'){ SIM.sighters++; saveSim(); render(); return; }
+  if (a === 'simmatch'){ simStartMatch(); return; }
+  if (a === 'simshot'){ SIM.shots++; saveSim(); render(); if (SIM.shots % 10 === 0) setTimeout(() => $('#sim_ser')?.focus(), 50); return; }
+  if (a === 'simser'){ const v = parseInt($('#sim_ser').value); if (isNaN(v) || v < 0 || v > 109){ toast('Enter the series score, 0 to 100.'); return; } SIM.series.push(v); saveSim(); render(); return; }
+  if (a === 'simundo'){ if (SIM.series.length > Math.floor((SIM.shots - 1) / 10)) SIM.series.pop(); SIM.shots = Math.max(0, SIM.shots - 1); saveSim(); render(); return; }
+  if (a === 'simpause'){ if (SIM.pausedAt){ SIM.pauseTotal += Date.now() - SIM.pausedAt; SIM.pausedAt = null; } else SIM.pausedAt = Date.now(); saveSim(); render(); return; }
+  if (a === 'simfinish') return simFinish();
+  if (a === 'simstop'){ $('#simStopConfirm').innerHTML = `<div class="confirm">Stop and throw away this simulation? <button class="btn danger" data-act="simstopyes">Stop</button></div>`; return; }
+  if (a === 'simstopyes'){ SIM = null; saveSim(); keepAwake(false); clearTimeout(tickT); S.view = 'train'; render(); return; }
   if (a === 'tqadd'){ S.settings.tasks = [...tasks(), {id: 't' + uid(), q: ''}]; saveSettings(); render(); setTimeout(() => { const ins = document.querySelectorAll('[data-tq]'); ins[ins.length - 1]?.focus(); }, 30); return; }
   if (a === 'clearrate'){ const s = curSession(); delete s.ratings; touch(s); renderSession($('#app')); return; }
   if (a === 'newprobhere'){ const s = curSession(); const n = {id: 'note_' + uid(), kind: 'problem', cat: 'trigger', title: '', body: '', solution: '', status: 'open', hits: [s.id], createdAt: Date.now(), updatedAt: Date.now()}; touchNote(n); S.curNote = n.id; S.view = 'note'; render(); window.scrollTo(0, 0); setTimeout(() => $('#n_title')?.focus(), 50); return; }
@@ -1348,6 +1660,8 @@ document.addEventListener('input', ev => {
     if (el.dataset.nfield === 'kind') render();
     return;
   }
+  if (el.dataset.eq){ equip()[el.dataset.eq] = el.value; saveSettings(); return; }
+  if (el.dataset.evdate || el.dataset.evnote){ const e = equip().events.find(x => x.id === (el.dataset.evdate || el.dataset.evnote)); if (e){ if (el.dataset.evdate){ if (el.value) e.date = el.value; } else e.note = el.value; saveSettings(); } return; }
   if (el.dataset.tq){ const t = tasks().find(x => x.id === el.dataset.tq); if (t){ S.settings.tasks = tasks(); t.q = el.value; saveSettings(); } return; }
   if (S.view !== 'session') return; const s = curSession(); if (!s || s.example) return;
   if (el.dataset.rate){ s.ratings = s.ratings || {}; s.ratings[el.dataset.rate] = +el.value; el.classList.remove('unset'); $('#rv_' + el.dataset.rate).textContent = el.value; touch(s); return; }
@@ -1597,8 +1911,10 @@ function importText(txt){
   } catch (e){ toast('That is not an Air Pistol Log backup.'); }
 }
 
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ if (S.view === 'sim' || S.view === 'timer') render(); if (SIM && SIM.phase !== 'done') simTick(); if (TIMER.phase === 'work' || TIMER.phase === 'rest') tmTick(); } });
 render();
 initStorage();
+if (SIM && SIM.phase !== 'done') simTick();
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e){}
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
