@@ -196,6 +196,36 @@ textarea.titlein.ta{border:0;border-radius:0;background:transparent;resize:none;
 .mnav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .mnav .btn{flex-direction:column;align-items:flex-start;gap:2px;min-width:0;font-weight:400;font-size:13px;color:var(--muted)}
 .mnav .btn b{color:var(--ink);font-weight:600;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkpanel{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.tkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.tkrow>span{flex:1;min-width:0}
+.tkseg{flex:none;display:flex}
+.tkseg button{min-width:38px;font-size:15px;padding:6px 8px}
+.tkseg button.my[aria-pressed="true"]{background:var(--good);color:#fff}
+.tkseg button.mn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.tkseg button.mu[aria-pressed="true"]{background:var(--muted);color:var(--bg)}
+.tkwrap{overflow-x:auto;margin-bottom:10px}
+table.tk{border-collapse:collapse;font-family:var(--f-mono);font-size:13px}
+table.tk th{font-weight:500;color:var(--muted);padding:3px 4px;text-align:center}
+table.tk td{border:1px solid var(--line);padding:0;text-align:center}
+table.tk td button{width:30px;height:30px;border:0;background:var(--surface);font-size:15px;font-weight:600}
+table.tk td button.my{color:var(--good)} table.tk td button.mn{color:var(--accent)} table.tk td button.mu{color:var(--muted)}
+table.tk tr.tkscore td{font-weight:600;height:28px;background:var(--sunk)}
+.tklegend{margin:0 0 6px;padding-left:22px;font-size:13px;color:var(--muted)}
+table.tkin{border-collapse:collapse;font-size:13.5px;width:100%}
+table.tkin th,table.tkin td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+table.tkin td+td,table.tkin th+th{text-align:right;font-family:var(--f-mono);white-space:nowrap}
+table.tkin small{color:var(--muted);font-size:11px}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px}
+.rate{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;font-size:14px;font-weight:500}
+.rate b{font-family:var(--f-mono);font-weight:500}
+.rate input{grid-column:1/-1}
+.rate input.unset{accent-color:var(--line);opacity:.6}
+.linkbtn{border:0;background:none;color:var(--accent);padding:0;font-size:13px;text-decoration:underline}
+.plink{grid-template-columns:auto 1fr auto;align-items:center}
+.plinkt{border:0;background:none;text-align:left;padding:0;min-width:0}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchips button{border:1px dashed var(--warn);color:var(--warn);background:transparent;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:500}
 .probbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:14px;margin-bottom:12px;background:transparent;width:100%;text-align:left;font-weight:500}
 @media (max-width:520px){
   .kpis{grid-template-columns:repeat(2,1fr)}
@@ -484,7 +514,7 @@ function matchExisting(holes, existing, tol){
 /*CORE-END*/
 
 // ---------- app state & storage ----------
-const S = {sessions: {}, notes: {}, curNote: null, view: 'home', cur: null, filter: 'all', storage: 'loading', db: null, uid: null, dl: null, loadNote: ''};
+const S = {sessions: {}, notes: {}, settings: {}, curNote: null, view: 'home', cur: null, filter: 'all', storage: 'loading', db: null, uid: null, dl: null, loadNote: ''};
 const LS_KEY = 'apl.v1';
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -504,8 +534,8 @@ function backupDue(){
   return last;
 }
 function agoText(t){ const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; }
-function readCache(){ try { const j = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); S.cacheUid = j.uid || null; S.notes = j.notes || {}; return j.sessions || {}; } catch (e){ return {}; } }
-function writeCache(){ try { localStorage.setItem(LS_KEY, JSON.stringify({sessions: S.sessions, notes: S.notes, uid: S.cacheUid || null})); } catch (e){} }
+function readCache(){ try { const j = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); S.cacheUid = j.uid || null; S.notes = j.notes || {}; S.settings = j.settings || {}; return j.sessions || {}; } catch (e){ return {}; } }
+function writeCache(){ try { localStorage.setItem(LS_KEY, JSON.stringify({sessions: S.sessions, notes: S.notes, settings: S.settings, uid: S.cacheUid || null})); } catch (e){} }
 
 // ---------- Google account sync (Firebase sign-in + Firestore) ----------
 // The firebaseConfig object from the Firebase console goes here.
@@ -857,6 +887,9 @@ function renderSession(app){
     </div>
     <div class="section" id="statsSec"></div>
     <div class="section"><p class="eyebrow">Shots</p><div class="shots" id="shotList"></div></div>
+    <div class="section" id="taskSec"></div>
+    ${ratingBlock(s)}
+    <div id="probSec">${problemBlock(s)}</div>
     <div class="section"><p class="eyebrow">Notes</p>
       <textarea id="s_notes" data-field="notes" placeholder="${comp ? 'How the match went: preparation, nerves, conditions, what to work on' : 'What you worked on: grip, trigger, hold, breathing, conditions'}" ${ro ? 'readonly' : ''}>${esc(s.notes)}</textarea></div>
     ${ro ? '' : `<div class="section"><button class="btn danger" data-act="delsession">${ICON.del}Delete session</button><div id="delConfirm"></div></div>`}
@@ -885,7 +918,8 @@ function refreshShots(light){
   const delBtn = $('#delBtn'); if (delBtn) delBtn.disabled = !ui.sel;
   const ng = $('#nudge');
   if (ng) ng.innerHTML = ui.sel ? (() => { const z = s.shots.find(q => q.id === ui.sel); if (!z) return ''; const sc = scoreShot(z); return `<div class="nudge"><span class="mono" style="font-size:13px">Shot ${s.shots.indexOf(z) + 1}: ${sc.ring} (${sc.dec.toFixed(1)})${sc.x ? ' inner ten' : ''} · ${fmt1(sc.d)} mm from centre</span><span class="grow"></span>
-    <button class="iconbtn" data-nudge="-.2,0" aria-label="Move left">←</button><button class="iconbtn" data-nudge="0,.2" aria-label="Move up">↑</button><button class="iconbtn" data-nudge="0,-.2" aria-label="Move down">↓</button><button class="iconbtn" data-nudge=".2,0" aria-label="Move right">→</button></div>`; })() : '';
+    <button class="iconbtn" data-nudge="-.2,0" aria-label="Move left">←</button><button class="iconbtn" data-nudge="0,.2" aria-label="Move up">↑</button><button class="iconbtn" data-nudge="0,-.2" aria-label="Move down">↓</button><button class="iconbtn" data-nudge=".2,0" aria-label="Move right">→</button></div>${taskPanel(s, z)}`; })() : '';
+  const tsec = $('#taskSec'); if (tsec) tsec.innerHTML = taskTable(s);
   // stats + series
   let h = '';
   if (st.n){
@@ -914,6 +948,116 @@ function refreshComp(){
   if (vals.length === nSer && isNaN(f)) msg += `<button class="btn" data-act="usesum">Use ${sum} as final score</button>`;
   $('#serCheck').innerHTML = msg;
 }
+
+// ---------- coaching: shot tasks, ratings, conditions, problem links ----------
+const DEFAULT_TASKS = [
+  {id: 't1', q: 'Front sight controlled until the very end of aiming'},
+  {id: 't2', q: 'In control of grip and trigger after the shot'},
+  {id: 't3', q: 'Satisfied with the feeling of the recoil'},
+  {id: 't4', q: 'Started the triggering in time'}
+];
+const RATINGS = [['stability', 'Stability'], ['sight', 'Front sight'], ['trigger', 'Trigger'], ['contact', 'Grip contact'], ['balance', 'Balance']];
+const FEELINGS = ['', 'Bad', 'Not great', 'OK', 'Good', 'Great'];
+const MARK = {y: {s: '✓', l: 'yes', c: 'my'}, n: {s: '✗', l: 'no', c: 'mn'}, u: {s: '○', l: 'uncertain', c: 'mu'}};
+const tasks = () => (S.settings.tasks && S.settings.tasks.length ? S.settings.tasks : DEFAULT_TASKS);
+
+function taskPanel(s, z){
+  if (s.example) return '';
+  const tk = z.tk || {};
+  return `<div class="tkpanel">${tasks().map(t => `<div class="tkrow"><span>${esc(t.q)}</span><div class="seg tkseg" role="group" aria-label="${esc(t.q)}">${['y', 'n', 'u'].map(v => `<button data-tk="${t.id}" data-tv="${v}" aria-pressed="${tk[t.id] === v}" title="${MARK[v].l}" class="${MARK[v].c}">${MARK[v].s}</button>`).join('')}</div></div>`).join('')}</div>`;
+}
+// The athlete's-log table: one column per shot, one row per task, score underneath.
+function taskTable(s){
+  const ts = tasks(); if (!s.shots.length) return '';
+  const marked = s.shots.filter(z => z.tk && Object.keys(z.tk).length).length;
+  let h = `<p class="eyebrow">Shot tasks</p><p class="hint" style="margin-top:0">Tap a box to mark it: ✓ yes, ✗ no, ○ uncertain. Or select a shot on the target and answer the questions there.</p>`;
+  for (let i = 0; i < s.shots.length; i += 10){
+    const part = s.shots.slice(i, i + 10);
+    h += `<div class="tkwrap"><table class="tk"><thead><tr><th></th>${part.map((z, j) => `<th>${i + j + 1}</th>`).join('')}</tr></thead><tbody>
+      ${ts.map((t, r) => `<tr><th title="${esc(t.q)}">${r + 1}</th>${part.map(z => { const v = (z.tk || {})[t.id]; return `<td><button data-tkcell="${z.id}|${t.id}" class="${v ? MARK[v].c : ''}" aria-label="Shot ${s.shots.indexOf(z) + 1}, ${esc(t.q)}: ${v ? MARK[v].l : 'not marked'}">${v ? MARK[v].s : ''}</button></td>`; }).join('')}</tr>`).join('')}
+      <tr class="tkscore"><th>pts</th>${part.map(z => `<td>${scoreShot(z).ring}</td>`).join('')}</tr></tbody></table></div>`;
+  }
+  h += `<ol class="tklegend">${ts.map(t => `<li>${esc(t.q)}</li>`).join('')}</ol>`;
+  if (marked >= 5) h += taskInsight(s.shots);
+  return h;
+}
+// Compare how often each task was done on good shots (10s) and weaker shots (9 and below).
+function taskInsight(shots, title){
+  const ts = tasks(), good = shots.filter(z => scoreShot(z).ring >= 10), weak = shots.filter(z => scoreShot(z).ring <= 9);
+  const rate = (arr, id) => { const m = arr.filter(z => z.tk && z.tk[id]); return m.length ? {p: m.filter(z => z.tk[id] === 'y').length / m.length, n: m.length} : null; };
+  const rows = ts.map(t => ({t, g: rate(good, t.id), w: rate(weak, t.id)}));
+  if (!rows.some(r => r.g || r.w)) return '';
+  const gap = rows.filter(r => r.g && r.w).sort((a, b) => (b.g.p - b.w.p) - (a.g.p - a.w.p))[0];
+  const pc = r => r ? `${Math.round(r.p * 100)}%<small> of ${r.n}</small>` : '—';
+  return `<p class="eyebrow" style="margin-top:14px">${title || 'What your marks show'}</p>
+    <div class="tkwrap"><table class="tkin"><thead><tr><th>Task done (✓)</th><th>on 10s</th><th>on 9 and below</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${esc(r.t.q)}</td><td>${pc(r.g)}</td><td>${pc(r.w)}</td></tr>`).join('')}</tbody></table></div>
+    ${gap && gap.g.p - gap.w.p >= 0.2 ? `<p class="mtip">Biggest difference: <b>${esc(gap.t.q.toLowerCase())}</b>. You did it on ${Math.round(gap.g.p * 100)}% of your 10s but only ${Math.round(gap.w.p * 100)}% of your weaker shots.</p>` : ''}`;
+}
+function ratingBlock(s){
+  const r = s.ratings || {}, c = s.cond || {}, ro = !!s.example;
+  return `<div class="section"><p class="eyebrow">How it went</p><div class="panel">
+    <div class="rates">${RATINGS.map(([k, l]) => `<label class="rate" for="rt_${k}"><span>${l}</span><b id="rv_${k}">${r[k] != null ? r[k] : '—'}</b>
+      <input type="range" id="rt_${k}" data-rate="${k}" min="0" max="10" step="0.5" value="${r[k] != null ? r[k] : 5}" class="${r[k] == null ? 'unset' : ''}" ${ro ? 'disabled' : ''}></label>`).join('')}</div>
+    <p class="hint">Out of 10. Drag to rate; untouched ones stay unrated.${Object.keys(r).length && !ro ? ' <button class="linkbtn" data-act="clearrate">Clear ratings</button>' : ''}</p>
+    <p class="eyebrow" style="margin-top:14px">Conditions</p>
+    <div class="meta">
+      <label class="f">Sleep the night before (hours)<input id="cd_sleep" data-cond="sleep" inputmode="decimal" value="${esc(c.sleep)}" placeholder="e.g. 7" ${ro ? 'readonly' : ''}></label>
+      <label class="f">How I felt<select id="cd_feel" data-cond="feeling" ${ro ? 'disabled' : ''}>${FEELINGS.map((f, i) => `<option value="${i || ''}" ${String(c.feeling || '') === String(i || '') ? 'selected' : ''}>${f || '—'}</option>`).join('')}</select></label>
+    </div>
+    <label class="f" style="margin-top:10px">Days before (training, sport, rest)<textarea id="cd_before" data-cond="before" style="min-height:70px" placeholder="e.g. Fri legs and shoulders, Sat basketball, Sun rest" ${ro ? 'readonly' : ''}>${esc(c.before)}</textarea></label>
+  </div></div>`;
+}
+// Problems seen in this session, linked to the notebook.
+function problemBlock(s){
+  if (s.example) return '';
+  const linked = allNotes().filter(n => n.kind === 'problem' && (n.hits || []).includes(s.id));
+  const open = openProblems().filter(n => !(n.hits || []).includes(s.id));
+  return `<div class="section"><p class="eyebrow">Problems in this session</p>
+    ${linked.length ? `<div class="list" style="margin-bottom:10px">${linked.map(n => `<div class="item note plink"><span class="tag nt ${n.status === 'solved' ? 'ok' : 'open'}">${n.status === 'solved' ? '✓' : '!'}</span>
+      <button class="plinkt" data-note="${n.id}"><div class="t">${esc(n.title || 'Untitled problem')}</div><div class="m">Seen in ${(n.hits || []).length} session${(n.hits || []).length > 1 ? 's' : ''}${n.solution ? ' · has a solution' : ''}</div></button>
+      <button class="iconbtn" data-unlink="${n.id}" aria-label="Remove from this session">✕</button></div>`).join('')}</div>` : ''}
+    ${open.length ? `<p class="hint" style="margin-top:0">Did one of your open problems happen again? Tap it.</p><div class="pchips">${open.map(n => `<button data-link="${n.id}">+ ${esc(snippet(n.title || 'Untitled problem', 40))}</button>`).join('')}</div>` : ''}
+    <button class="btn" data-act="newprobhere" style="margin-top:10px">${ICON.plus}New problem from this session</button></div>`;
+}
+function problemHistory(n){
+  const hits = (n.hits || []).map(id => S.sessions[id]).filter(Boolean).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  if (!hits.length) return '<p class="hint">Not linked to any session yet. In a session, tap this problem under “Problems in this session” when it happens.</p>';
+  const lastD = hits[hits.length - 1].date, since = Math.floor((Date.now() - new Date(lastD + 'T12:00')) / 864e5);
+  const after = n.solvedAt ? hits.filter(s => new Date(s.date + 'T23:59') > new Date(n.solvedAt)).length : null;
+  return `<p><b>Seen in ${hits.length} session${hits.length > 1 ? 's' : ''}.</b> Last time ${since <= 0 ? 'today' : since === 1 ? 'yesterday' : `${since} days ago`}.${after != null ? ` ${after ? `Came back ${after}× after you marked it solved.` : 'Not seen since you marked it solved.'}` : ''}</p>
+    <div class="list">${hits.slice().reverse().map(s => `<button class="item" data-open="${s.id}"><span class="tag ${s.type === 'competition' ? 'c' : ''}">${s.type === 'competition' ? 'C' : 'P'}</span><span style="min-width:0"><div class="t">${esc(s.type === 'competition' ? (s.comp?.event || 'Competition') : (s.title || 'Practice'))}</div><div class="m">${esc(new Date(s.date + 'T12:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}))}</div></span><span class="sc"><b>${esc(sessionScore(s).main)}</b></span></button>`).join('')}</div>`;
+}
+function ratingChart(){
+  const ses = allSessions().slice().reverse().filter(s => s.ratings && Object.keys(s.ratings).length).slice(-20);
+  if (ses.length < 2) return '';
+  const cols = ['var(--ink)', 'var(--accent)', 'var(--good)', 'var(--warn)', '#5B7FD6'];
+  const W = 640, H = 200, L = 30, R = 12, T = 10, B = 24, n = ses.length, xs = i => L + i * (W - L - R) / (n - 1), ys = v => T + (10 - v) / 10 * (H - T - B);
+  let g = '';
+  for (let v = 0; v <= 10; v += 2.5) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}"/><text x="${L - 6}" y="${ys(v) + 3}" text-anchor="end">${v}</text>`;
+  RATINGS.forEach(([k], ci) => {
+    const pts = ses.map((s, i) => s.ratings[k] != null ? [xs(i), ys(+s.ratings[k])] : null);
+    let seg = []; const flush = () => { if (seg.length > 1) g += `<polyline points="${seg.map(p => p.join(',')).join(' ')}" fill="none" stroke="${cols[ci]}" stroke-width="2"/>`; seg = []; };
+    pts.forEach(p => { if (p) seg.push(p); else flush(); }); flush();
+    pts.forEach(p => { if (p) g += `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${cols[ci]}"/>`; });
+  });
+  const sd = d => new Date(d + 'T12:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+  g += `<text x="${L}" y="${H - 6}">${esc(sd(ses[0].date))}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${esc(sd(ses[n - 1].date))}</text>`;
+  const avg = (arr, k) => { const v = arr.map(s => s.ratings[k]).filter(x => x != null).map(Number); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const last = ses.slice(-5), prev = ses.slice(-10, -5);
+  return `<div class="section"><p class="eyebrow">Your ratings · ${ses.length} sessions</p><div class="panel">
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Session ratings over time">${g}</svg>
+    <div class="legend">${RATINGS.map(([k, l], i) => { const a = avg(last, k), b = prev.length ? avg(prev, k) : null; return `<span><i style="background:${cols[i]}"></i>${l}${a != null ? ` <b class="mono">${fmt1(a)}</b>` : ''}${a != null && b != null ? ` <span class="mono" style="color:${a - b >= 0 ? 'var(--good)' : 'var(--accent)'}">${a - b >= 0 ? '+' : ''}${fmt1(a - b)}</span>` : ''}</span>`; }).join('')}</div>
+    <p class="hint">Numbers: average of your last 5 rated sessions${prev.length ? ', and the change from the 5 before' : ''}.</p></div></div>`;
+}
+function tasksEditor(){
+  return `<div class="section"><p class="eyebrow">Shot tasks</p><div class="panel prose">
+    <p>The questions you answer after each shot. Change the wording or add your own (up to 6).</p>
+    ${tasks().map((t, i) => `<div class="row" style="margin-bottom:6px;flex-wrap:nowrap"><span class="mono" style="width:18px">${i + 1}</span><input id="tq_${t.id}" data-tq="${t.id}" value="${esc(t.q)}" class="grow" style="border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;min-width:0" aria-label="Task ${i + 1}">${tasks().length > 1 ? `<button class="iconbtn" data-tqdel="${t.id}" aria-label="Remove task ${i + 1}">✕</button>` : ''}</div>`).join('')}
+    ${tasks().length < 6 ? `<button class="btn" data-act="tqadd">${ICON.plus}Add a task</button>` : ''}
+  </div></div>`;
+}
+function saveSettings(){ S.settings.updatedAt = Date.now(); writeCache(); }
 
 // ---------- notebook: technique notes and problems ----------
 const NOTE_CATS = [
@@ -960,7 +1104,7 @@ function renderNotes(app){
     const main = q ? hitSnippet(prob ? (n.body + ' ' + n.solution) : n.body, q, 110) : snippet(n.body, 110);
     return `<button class="item note" data-note="${n.id}">${tag}
       <span style="min-width:0"><div class="t">${esc(n.title || (prob ? 'Untitled problem' : 'Untitled note'))}</div>
-        <div class="m">${esc(catName(n.cat))} · ${prob ? (solved ? 'Solved' : 'Open problem') : 'Note'} · ${esc(shortDate(n.updatedAt))}</div>
+        <div class="m">${esc(catName(n.cat))} · ${prob ? (solved ? 'Solved' : 'Open problem') : 'Note'}${prob && (n.hits || []).length ? ` · seen ${(n.hits || []).length}×` : ''} · ${esc(shortDate(n.updatedAt))}</div>
         ${main ? `<div class="sn">${esc(main)}</div>` : ''}
         ${solved && n.solution && !q ? `<div class="sn sol"><b>Solution:</b> ${esc(snippet(n.solution, 110))}</div>` : ''}</span></button>`;
   }).join('');
@@ -1016,7 +1160,8 @@ function renderNote(app){
       <textarea id="n_sol" data-nfield="solution" style="margin-top:6px" placeholder="What fixed it, or what you are trying. Leave empty if you haven’t found one yet.">${esc(n.solution)}</textarea>
       <div class="row" style="margin-top:10px"><span class="hint" style="margin:0">Status</span>
         <div class="seg" role="group" aria-label="Status"><button data-nstatus="open" aria-pressed="${!solved}">Still a problem</button><button data-nstatus="solved" aria-pressed="${solved}">Solved</button></div></div>
-      ${solved && n.solvedAt ? `<p class="hint">Solved on ${esc(shortDate(n.solvedAt))}.</p>` : ''}</div>` : ''}
+      ${solved && n.solvedAt ? `<p class="hint">Solved on ${esc(shortDate(n.solvedAt))}.</p>` : ''}</div>
+    <div class="section"><p class="eyebrow">History</p><div class="prose">${problemHistory(n)}</div></div>` : ''}
     <p class="hint" style="margin-top:14px">Written ${esc(shortDate(n.createdAt))}${n.updatedAt - n.createdAt > 6e4 ? ` · changed ${esc(shortDate(n.updatedAt))}` : ''}. Saved automatically.</p>
     <div class="section"><button class="btn danger" data-act="delnote">${ICON.del}Delete ${prob ? 'problem' : 'note'}</button><div id="nDelConfirm"></div></div>
   </div>`;
@@ -1157,7 +1302,14 @@ document.addEventListener('click', ev => {
   if (t.dataset.manual){ S.curManual = t.dataset.manual; S.view = 'manual'; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.ncat){ NB.cat = t.dataset.ncat; render(); return; }
   if (t.dataset.nstatus){ const n = S.notes[S.curNote]; n.status = t.dataset.nstatus; n.solvedAt = n.status === 'solved' ? Date.now() : null; touchNote(n); render(); toast(n.status === 'solved' ? 'Marked as solved' : 'Marked as still a problem'); return; }
+  if (t.dataset.tk){ const s = curSession(), z = s && s.shots.find(q => q.id === ui.sel); if (!z) return; z.tk = z.tk || {}; if (z.tk[t.dataset.tk] === t.dataset.tv) delete z.tk[t.dataset.tk]; else z.tk[t.dataset.tk] = t.dataset.tv; touch(s); refreshShots(); return; }
+  if (t.dataset.tkcell){ const [zid, tid] = t.dataset.tkcell.split('|'), s = curSession(), z = s && s.shots.find(q => q.id === zid); if (!z || s.example) return; z.tk = z.tk || {}; const order = [undefined, 'y', 'n', 'u'], nx = order[(order.indexOf(z.tk[tid]) + 1) % 4]; if (nx) z.tk[tid] = nx; else delete z.tk[tid]; touch(s); refreshShots(); return; }
+  if (t.dataset.link || t.dataset.unlink){ const n = S.notes[t.dataset.link || t.dataset.unlink], s = curSession(); if (!n || !s) return; n.hits = (n.hits || []).filter(x => x !== s.id); if (t.dataset.link) n.hits.push(s.id); touchNote(n); $('#probSec').innerHTML = problemBlock(s); if (t.dataset.link) toast('Linked to this session'); return; }
+  if (t.dataset.tqdel){ S.settings.tasks = tasks().filter(x => x.id !== t.dataset.tqdel); saveSettings(); render(); return; }
   const a = t.dataset.act;
+  if (a === 'tqadd'){ S.settings.tasks = [...tasks(), {id: 't' + uid(), q: ''}]; saveSettings(); render(); setTimeout(() => { const ins = document.querySelectorAll('[data-tq]'); ins[ins.length - 1]?.focus(); }, 30); return; }
+  if (a === 'clearrate'){ const s = curSession(); delete s.ratings; touch(s); renderSession($('#app')); return; }
+  if (a === 'newprobhere'){ const s = curSession(); const n = {id: 'note_' + uid(), kind: 'problem', cat: 'trigger', title: '', body: '', solution: '', status: 'open', hits: [s.id], createdAt: Date.now(), updatedAt: Date.now()}; touchNote(n); S.curNote = n.id; S.view = 'note'; render(); window.scrollTo(0, 0); setTimeout(() => $('#n_title')?.focus(), 50); return; }
   if (a === 'newnote') return newNote('note');
   if (a === 'manualnote'){ const m = MANUAL.find(x => x.id === t.dataset.ref); const n = {id: 'note_' + uid(), kind: 'note', cat: 'maintenance', ref: m.id, title: 'My notes: ' + m.t, body: '', solution: '', status: 'open', createdAt: Date.now(), updatedAt: Date.now()}; touchNote(n); S.curNote = n.id; S.view = 'note'; render(); window.scrollTo(0, 0); setTimeout(() => $('#n_body')?.focus(), 50); return; }
   if (a === 'newproblem') return newNote('problem');
@@ -1196,7 +1348,10 @@ document.addEventListener('input', ev => {
     if (el.dataset.nfield === 'kind') render();
     return;
   }
+  if (el.dataset.tq){ const t = tasks().find(x => x.id === el.dataset.tq); if (t){ S.settings.tasks = tasks(); t.q = el.value; saveSettings(); } return; }
   if (S.view !== 'session') return; const s = curSession(); if (!s || s.example) return;
+  if (el.dataset.rate){ s.ratings = s.ratings || {}; s.ratings[el.dataset.rate] = +el.value; el.classList.remove('unset'); $('#rv_' + el.dataset.rate).textContent = el.value; touch(s); return; }
+  if (el.dataset.cond){ s.cond = s.cond || {}; s.cond[el.dataset.cond] = el.value; touch(s); return; }
   if (el.dataset.field){ s[el.dataset.field] = el.value; touch(s); return; }
   if (el.dataset.comp){ s.comp[el.dataset.comp] = el.dataset.comp === 'format' ? +el.value : el.value; touch(s); if (el.dataset.comp === 'format'){ renderSession($('#app')); return; } refreshComp(); return; }
   if (el.dataset.ser !== undefined){ s.comp.series = s.comp.series || []; s.comp.series[+el.dataset.ser] = el.value; touch(s); refreshComp(); }
@@ -1341,12 +1496,14 @@ function renderProgress(app){
   const dist = Array(11).fill(0); allShots.forEach(z => dist[scoreShot(z).ring]++);
   const maxD = Math.max(1, ...dist);
   const st = groupStats(allShots);
-  const hasData = pPts.length || cPts.length;
+  const hasData = pPts.length || cPts.length || ses.some(s => s.ratings && Object.keys(s.ratings).length);
   app.innerHTML = `<div class="wrap"><header class="top"><h1>Progress<small>Average points per shot</small></h1>${storageChip()}</header>
     ${!hasData ? `<div class="panel empty">Your progress appears here once you have practices with at least 5 shots or competitions with a final score.</div>` : ''}
     ${pPts.length ? `<div class="section"><p class="eyebrow">Practice · average per shot</p><div class="panel">${lineChart([{pts: pPts, color: 'var(--ink)'}], {label: 'Practice average per shot over time', first: shortD(prac[0].date), last: shortD(prac[prac.length - 1].date)})}</div></div>` : ''}
     ${cPts.length ? `<div class="section"><p class="eyebrow">Competitions · final score per shot</p><div class="panel">${lineChart([{pts: cPts, color: 'var(--accent)', square: true}], {label: 'Competition score per shot over time', first: shortD(comps[0].date), last: shortD(comps[comps.length - 1].date)})}
       <div class="legend">${comps.slice(-6).reverse().map(s => `<span class="mono">${esc(shortD(s.date))} ${esc(s.comp.finalScore)}/${s.comp.format * 10}</span>`).join('')}</div></div></div>` : ''}
+    ${ratingChart()}
+    ${(() => { const ms = ses.flatMap(s => s.shots).filter(z => z.tk && Object.keys(z.tk).length); return ms.length >= 10 ? `<div class="section"><div class="panel">${taskInsight(ses.flatMap(s => s.shots), `Shot tasks · ${ms.length} marked shots`)}</div></div>` : ''; })()}
     ${allShots.length ? `<div class="section"><p class="eyebrow">All practice shots · ${allShots.length}</p><div class="panel">
       <div style="display:grid;grid-template-columns:repeat(11,1fr);gap:4px;align-items:end;height:120px">${[10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(r => `<div title="${r}: ${dist[r]} shots" style="height:${Math.max(2, dist[r] / maxD * 100)}%;background:${r === 10 ? 'var(--accent)' : 'var(--ink)'};opacity:${r === 10 ? 1 : .25 + r / 14};border-radius:3px 3px 0 0"></div>`).join('')}</div>
       <div style="display:grid;grid-template-columns:repeat(11,1fr);gap:4px;text-align:center;font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-top:4px">${[10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(r => `<span>${r}</span>`).join('')}</div>
@@ -1366,6 +1523,7 @@ function renderData(app){
   const n = Object.keys(S.sessions).length, shots = Object.values(S.sessions).reduce((a, s) => a + s.shots.length, 0), nNotes = Object.keys(S.notes).length;
   app.innerHTML = `<div class="wrap"><header class="top"><h1>Data<small>Backup, export and scanning tips</small></h1>${storageChip()}</header>
     ${FIREBASE_CONFIG ? `<div class="section"><p class="eyebrow">Google account</p><div class="panel prose" id="acctBox">${acctHtml()}</div></div>` : ''}
+    ${tasksEditor()}
     <div class="section"><p class="eyebrow">Backup</p><div class="panel prose">
       <p><b>${n}</b> session${n === 1 ? '' : 's'}, <b>${shots}</b> shots, <b>${nNotes}</b> note${nNotes === 1 ? '' : 's'}. Last backup: <b>${getLastBackup() ? new Date(getLastBackup()).toLocaleDateString() : 'never'}</b>.</p>
       <p>${cloud.user ? 'Your sessions save to your Google account automatically. A backup file is optional extra safety.' : 'Your sessions are saved on this phone, inside this app. Export a backup now and then (for example to Google Drive or Files) so you can restore them if you change phone.'}</p>
@@ -1389,7 +1547,7 @@ function renderData(app){
 function toCSV(rows){ return rows.map(r => r.map(v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n'); }
 async function exportFile(kind){
   const ses = allSessions(); let name, data;
-  if (kind === 'json'){ name = `air-pistol-log-${today()}.json`; data = JSON.stringify({app: 'air-pistol-log', version: 1, exportedAt: new Date().toISOString(), sessions: ses, notes: allNotes()}, null, 1); }
+  if (kind === 'json'){ name = `air-pistol-log-${today()}.json`; data = JSON.stringify({app: 'air-pistol-log', version: 1, exportedAt: new Date().toISOString(), sessions: ses, notes: allNotes(), settings: S.settings}, null, 1); }
   else if (kind === 'csv'){
     name = `air-pistol-sessions-${today()}.csv`;
     data = toCSV([['date', 'type', 'name', 'place', 'shots', 'total', 'decimal', 'inner_tens', 'avg_per_shot', 'final_score', 'format', 'placement', 'final_decimal', 'notes'],
@@ -1428,6 +1586,7 @@ function importText(txt){
       const loc = S.notes[x.id];
       if (!loc || (x.updatedAt || 0) > (loc.updatedAt || 0)){ S.notes[x.id] = JSON.parse(JSON.stringify(x)); nn++; }
     }
+    if (j.settings && typeof j.settings === 'object' && (j.settings.updatedAt || 0) > (S.settings.updatedAt || 0)){ S.settings = JSON.parse(JSON.stringify(j.settings)); writeCache(); }
     if (nn) writeCache();
     for (const s of list){
       if (!s || typeof s.id !== 'string' || !s.id.startsWith('ses_') || !Array.isArray(s.shots)) continue;
