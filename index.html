@@ -920,10 +920,10 @@ function renderSession(app){
     ${ro ? '<div class="warnbox" style="margin-bottom:12px">Example session. Nothing here is saved. Go back and start a practice to record your own shots.</div>' : ''}
     <input class="titlein" id="s_title" data-field="title" value="${esc(s.title)}" placeholder="${comp ? 'Competition name' : 'Practice name'}" ${ro ? 'readonly' : ''} aria-label="Session name">
     ${!comp ? `<div class="meta" style="margin-top:8px"><label class="f">Date<input id="s_date" type="date" data-field="date" value="${esc(s.date)}" ${ro ? 'readonly' : ''}></label><label class="f">Place<input id="s_loc" data-field="location" value="${esc(s.location)}" placeholder="Range" ${ro ? 'readonly' : ''}></label><label class="f">Pellets<input id="s_pel" data-field="pellet" value="${esc(s.pellet || '')}" placeholder="Brand, batch" ${ro ? 'readonly' : ''}></label></div>` : ''}
-    <div class="section">${head}</div>
+    <div class="section" ${s.drill && drills().find(x => x.id === s.drill)?.fit ? 'hidden' : ''}>${head}</div>
     ${drillCard(s)}${simCard(s)}
     ${compBlock}
-    <div class="section"><p class="eyebrow">${comp ? 'Shot plot (optional)' : 'Target'}</p>
+    <div class="section" ${s.drill && drills().find(x => x.id === s.drill)?.fit ? 'hidden' : ''}><p class="eyebrow">${comp ? 'Shot plot (optional)' : 'Target'}</p>
       <div class="tgtbox" id="tgt"></div>
       ${ro ? '' : `<div class="toolbar">
         <button class="btn primary" data-act="cam">${ICON.cam}Scan target</button>
@@ -1131,10 +1131,21 @@ const DEFAULT_DRILLS = [
   {id: 'dr_eyes', name: 'Eyes closed, eyes open', dry: true, shots: 20, desc: 'Aim, close your eyes and feel your grip, wrist lock and finger on the trigger. Remember the feeling and use it on the next shot with eyes open. Alternate.', goal: 'Same feeling with eyes open'},
   {id: 'dr_dry30', name: 'Dry fire on a pistol target', dry: true, shots: 30, desc: 'Normal dry fire with your full shot routine.', goal: 'Full routine on every shot'},
   {id: 'dr_blank', name: 'Blank target', dry: false, shots: 20, desc: 'Shoot at the back of a target with no aiming mark. Judge the group, not the score. Works on trigger and holding without chasing the centre.', goal: 'Tight group anywhere'},
-  {id: 'dr_series', name: 'Match series', dry: false, shots: 10, goalAvg: 9.3, desc: 'One series of 10 with full match routine, as if it counts.', goal: '93 or more'}
+  {id: 'dr_series', name: 'Match series', dry: false, shots: 10, goalAvg: 9.3, desc: 'One series of 10 with full match routine, as if it counts.', goal: '93 or more'},
+  {id: 'op_warm24', name: 'Range warm-up 24', dry: false, shots: 24, desc: 'Start of a range session: 8 dry shots with eyes closed, 8 dry with eyes open, then 8 live shots. Carry the feeling of grip, wrist and trigger from the dry shots into the live ones.', goal: 'Same feeling dry and live', src: 'Olympic Pistol: My first precision air pistol training programme'},
+  {id: 'op_line', name: 'Horizontal line', dry: true, shots: 20, desc: 'Shoot 20 shots (dry or live) at a thick horizontal line instead of the black. Keep the sights level on the line. Fixes canting the pistol and works on vertical control.', goal: 'Sights level on every shot', src: 'Olympic Pistol: My first precision air pistol training programme'},
+  {id: 'op_main40', name: '40 shots, dry after a weak shot', dry: false, shots: 40, goalAvg: 9.2, desc: '40 shots on a pistol target. After any shot below 9, take two dry shots with your full routine before the next live one.', goal: 'Two careful dry shots after every 8 or worse', src: 'Olympic Pistol: My first precision air pistol training programme'},
+  {id: 'op_holdline', name: 'Hold around the black', dry: true, shots: 6, unit: 'rounds', desc: 'Draw a thick line across the 3-ring of a pistol target and stand 3 m away (4 m as you improve). After your aiming routine, lower slowly through the gap between the line and the black without touching either, hold at the bottom while breathing, then rise slowly around the other side. 3 times clockwise and 3 anticlockwise.', goal: 'Smooth, slow movement without touching the line or the black', src: 'Olympic Pistol: My first precision air pistol training programme'},
+  {id: 'op_holdseyes', name: 'Holds with eyes closed', dry: true, shots: 15, unit: 'holds', timer: [15, 15, 15, 1], desc: 'Hold the pistol in position for 15 seconds, alternating arms, with your eyes closed. Feel which muscles work and keep the hold still.', goal: '15 calm holds', src: 'Olympic Pistol: Warm-up by the French Shooting Federation'},
+  {id: 'op_routine15', name: 'Routine block of 15', dry: false, shots: 15, desc: 'Read your shot routine (Train → Checklists → Shot routine) before you start, then shoot 15 shots following it step by step. Repeat the reading before every block of 15.', goal: 'Every step on every shot', src: 'Olympic Pistol: Shot sequence and routine examples'},
+  {id: 'op_abs', name: 'Core: Tabata abs', dry: true, fit: true, shots: 4, unit: 'rounds', timer: [24, 30, 30, 0], desc: '6 abdominal exercises, 30 s work and 30 s rest each, then about 1 minute rest. Do 3 to 5 rounds (the timer runs 4 rounds). Keep the stomach drawn in and strict form.', goal: '3–5 rounds with good form', src: 'Olympic Pistol: Home physical and technical training exercises (Mathilde Lamolle)'},
+  {id: 'op_band', name: 'Shoulder band workout', dry: true, fit: true, shots: 6, unit: 'exercises', desc: '6 exercises × 10 reps with an elastic band, e.g. pull-aparts, Ys, external rotations at 90/90, rows, face pulls, presses. Squeeze the shoulder blades, keep the abs engaged and knees slightly bent. The shoulder is the most loaded joint in pistol shooting.', goal: '6 × 10 controlled reps', src: 'Olympic Pistol: Home physical and technical training exercises (Mathilde Lamolle)'},
+  {id: 'op_skip', name: 'Rope skipping', dry: true, fit: true, shots: 5, unit: 'sets', timer: [5, 60, 60, 0], desc: 'Skip rope in 1-minute sets with a rest in between. Start with a few sets and add more over the weeks. Builds endurance and stamina.', goal: 'Add a set every week or two', src: 'Olympic Pistol: Home physical and technical training exercises (Anjum Moudgil)'},
+  {id: 'op_feet', name: 'Foot release (tennis ball)', dry: true, fit: true, shots: 2, unit: 'feet', desc: 'Standing, put a tennis ball under the foot between the 1st and 2nd toe and roll from toe to heel about 10 times, staying longer on tender spots. Repeat along the outer edge, then side to side from the toes to the heel. Compare the two feet: better contact with the floor helps balance.', goal: 'Do it before shooting', src: 'Olympic Pistol: Pilates for pistol shooters (Christina MacDonald)'},
+  {id: 'op_raises', name: 'Match raises endurance', dry: true, shots: 70, unit: 'raises', desc: 'Raise the pistol to the aiming area and lower it, with your shot routine, as many times as in a match (about 65–80 including aborted shots). Rest between raises as in a match. When you finish easily, the endurance goal is met.', goal: '65–80 raises without losing quality', src: 'Olympic Pistol: Pilates for pistol shooters (Christina MacDonald)'}
 ];
 const checklists = () => S.settings.checklists || DEFAULT_CHECKLISTS;
-const drills = () => S.settings.drills || DEFAULT_DRILLS;
+const drills = () => { const mine = S.settings.drills; if (!mine) return DEFAULT_DRILLS; const gone = S.settings.drGone || []; const extra = DEFAULT_DRILLS.filter(d => !mine.some(m => m.id === d.id) && !gone.includes(d.id)); return extra.length ? (S.settings.drills = [...mine, ...extra]) : mine; };
 const equip = () => (S.settings.equip = S.settings.equip || {pellet: '', cylDate: '', events: []});
 const RUN = {cl: null, done: {}};     // checklist being ticked (not saved)
 const TIMER = {reps: 15, work: 15, rest: 15, i: 0, phase: 'idle', end: 0, t: null, paused: 0};
@@ -1165,14 +1176,14 @@ function renderTrain(app){
     ${sim ? `<button class="probbar" data-go="sim"><span>Match simulation running · ${SIM.phase === 'prep' ? 'preparation' : `${SIM.shots}/${SIM.format} shots`}</span><span aria-hidden="true">→</span></button>` : ''}
     <div class="newrow">
       <button class="newbtn" data-go="sim"><b>Match simulator</b><span>Real match clock, series and pace</span></button>
-      <button class="newbtn" data-go="timer"><b>Hold timer</b><span>${TIMER.reps} × ${TIMER.work} s, alternate arms</span></button>
+      <button class="newbtn" data-act="holdtimer"><b>Hold timer</b><span>${TIMER.reps} × ${TIMER.work} s, alternate arms</span></button>
     </div>
     <div class="section"><p class="eyebrow">Checklists</p><div class="list">
       ${checklists().map(c => `<button class="item note" data-cl="${c.id}"><span class="tag nt">✓</span><span style="min-width:0"><div class="t">${esc(c.name)}</div><div class="m">${c.items.length} steps${S.settings.clDone && S.settings.clDone[c.id] ? ` · last done ${esc(shortDate(S.settings.clDone[c.id]))}` : ''}</div></span></button>`).join('')}
     </div><button class="btn" data-act="cladd" style="margin-top:10px">${ICON.plus}New checklist</button></div>
     <div class="section"><p class="eyebrow">Drills</p><div class="list">
-      ${ds.map(({d, n, last}) => `<div class="item note drow"><span class="tag nt ${d.dry ? '' : 'c'}">${d.dry ? 'D' : 'L'}</span>
-        <button class="plinkt" data-dredit="${d.id}"><div class="t">${esc(d.name)}</div><div class="m">${d.dry ? 'Dry fire' : 'Live fire'} · ${d.shots} shots${n ? ` · done ${n}× · last ${esc(shortDate(new Date(last.date + 'T12:00').getTime()))}` : ''}</div><div class="sn">${esc(snippet(d.desc, 100))}</div></button>
+      ${ds.map(({d, n, last}) => `<div class="item note drow"><span class="tag nt ${d.dry ? '' : 'c'}">${d.fit ? 'F' : d.dry ? 'D' : 'L'}</span>
+        <button class="plinkt" data-dredit="${d.id}"><div class="t">${esc(d.name)}</div><div class="m">${d.fit ? 'Fitness' : d.dry ? 'Dry fire' : 'Live fire'} · ${d.shots} ${d.unit || 'shots'}${n ? ` · done ${n}× · last ${esc(shortDate(new Date(last.date + 'T12:00').getTime()))}` : ''}</div><div class="sn">${esc(snippet(d.desc, 100))}</div></button>
         <button class="btn primary" data-drstart="${d.id}">Start</button></div>`).join('')}
     </div><button class="btn" data-act="dradd" style="margin-top:10px">${ICON.plus}New drill</button></div>
     <div class="section"><p class="eyebrow">Pistol & equipment</p><div class="panel">
@@ -1222,7 +1233,7 @@ function renderDrillEdit(app){
     <header class="top"><button class="iconbtn" data-act="dreditdone" aria-label="Done">${ICON.back}</button><div class="grow"><span class="chip">Drill</span></div><button class="btn primary" data-drstart="${d.id}">Start</button></header>
     <input class="titlein" id="dr_name" value="${esc(d.name)}" placeholder="Drill name" aria-label="Drill name">
     <div class="meta" style="margin-top:10px">
-      <label class="f">Type<select id="dr_dry"><option value="1" ${d.dry ? 'selected' : ''}>Dry fire</option><option value="0" ${!d.dry ? 'selected' : ''}>Live fire</option></select></label>
+      <label class="f">Type<select id="dr_dry"><option value="1" ${d.dry && !d.fit ? 'selected' : ''}>Dry fire</option><option value="0" ${!d.dry ? 'selected' : ''}>Live fire</option><option value="2" ${d.fit ? 'selected' : ''}>Fitness</option></select></label>
       <label class="f">Shots<input id="dr_shots" inputmode="numeric" value="${d.shots}"></label>
       <label class="f">Target average per shot (live, optional)<input id="dr_avg" inputmode="decimal" value="${d.goalAvg || ''}" placeholder="e.g. 9.3"></label>
     </div>
@@ -1234,7 +1245,7 @@ function renderDrillEdit(app){
 function saveDrillForm(){
   const d = drills().find(x => x.id === S.curDrill); if (!d || !$('#dr_name')) return;
   S.settings.drills = drills();
-  Object.assign(d, {name: $('#dr_name').value.trim() || 'Drill', dry: $('#dr_dry').value === '1', shots: Math.max(1, parseInt($('#dr_shots').value) || 10), goalAvg: parseFloat($('#dr_avg').value) || null, desc: $('#dr_desc').value, goal: $('#dr_goal').value});
+  Object.assign(d, {name: $('#dr_name').value.trim() || 'Drill', dry: $('#dr_dry').value !== '0', fit: $('#dr_dry').value === '2', shots: Math.max(1, parseInt($('#dr_shots').value) || 10), goalAvg: parseFloat($('#dr_avg').value) || null, desc: $('#dr_desc').value, goal: $('#dr_goal').value});
   saveSettings();
 }
 function startDrill(id){
@@ -1245,14 +1256,16 @@ function startDrill(id){
 function drillCard(s){
   const d = drills().find(x => x.id === s.drill); if (!d) return '';
   const st = groupStats(s.shots), n = d.dry ? (s.dryCount || 0) : st.n, pct = Math.min(1, n / d.shots);
-  const met = d.dry ? n >= d.shots : (d.goalAvg && st.n >= d.shots ? st.avg >= d.goalAvg : null);
+  const met = d.dry ? (n >= d.shots || null) : (d.goalAvg && st.n >= d.shots ? st.avg >= d.goalAvg : null);
   return `<div class="section"><div class="panel drill">
-    <p class="eyebrow" style="margin:0 0 4px">Drill · ${d.dry ? 'dry fire' : 'live fire'}</p>
+    <p class="eyebrow" style="margin:0 0 4px">Drill · ${d.fit ? 'fitness' : d.dry ? 'dry fire' : 'live fire'}</p>
     <p style="margin:0 0 8px">${esc(d.desc)}</p>${d.goal ? `<p class="hint" style="margin:0 0 10px">Goal: <b>${esc(d.goal)}</b></p>` : ''}
     <div class="bar"><i style="width:${pct * 100}%"></i></div>
-    <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mono">${n} / ${d.shots} shots${!d.dry && d.goalAvg && st.n ? ` · avg ${fmt2(st.avg)} (target ${d.goalAvg})` : ''}</span>
+    <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mono">${n} / ${d.shots} ${d.unit || 'shots'}${!d.dry && d.goalAvg && st.n ? ` · avg ${fmt2(st.avg)} (target ${d.goalAvg})` : ''}</span>
       ${met === true ? '<span class="chip ok"><span class="dot"></span>Done</span>' : met === false ? '<span class="chip warn"><span class="dot"></span>Below target</span>' : ''}</div>
-    ${d.dry && !s.example ? `<div class="row" style="margin-top:10px"><button class="btn primary grow drybig" data-act="dryplus">+1 dry shot</button><button class="btn" data-act="dryminus" aria-label="Remove one">−1</button></div>` : ''}
+    ${d.src ? `<p class="hint" style="margin:8px 0 0">Source: ${esc(d.src)}</p>` : ''}
+    ${d.timer && !s.example ? `<button class="btn" style="margin-top:10px" data-tmstart="${d.timer.join('x')}">Timer ${d.timer[0]} × ${d.timer[1]} s</button>` : ''}
+    ${d.dry && !s.example ? `<div class="row" style="margin-top:10px"><button class="btn primary grow drybig" data-act="dryplus">+1 ${esc(d.unit === 'feet' ? 'foot' : (d.unit || 'dry shots').replace(/s$/, ''))}</button><button class="btn" data-act="dryminus" aria-label="Remove one">−1</button></div>` : ''}
   </div></div>`;
 }
 // ----- hold timer -----
@@ -1262,7 +1275,7 @@ function renderTimer(app){
   const arm = T.i % 2 === 0 ? 'Right arm' : 'Left arm';
   app.innerHTML = `<div class="wrap">
     <header class="top"><button class="iconbtn" data-act="tmback" aria-label="Back">${ICON.back}</button><div class="grow"><span class="chip">Hold timer</span></div></header>
-    <div class="clock ${T.phase}"><div class="ph">${T.phase === 'work' ? 'Hold · ' + arm : T.phase === 'rest' ? 'Rest · next ' + (T.i % 2 === 0 ? 'right' : 'left') : T.phase === 'done' ? 'Done' : 'Ready'}</div>
+    <div class="clock ${T.phase}"><div class="ph">${T.phase === 'work' ? (T.alt === 0 ? 'Work' : 'Hold · ' + arm) : T.phase === 'rest' ? (T.alt === 0 ? 'Rest' : 'Rest · next ' + (T.i % 2 === 0 ? 'right' : 'left')) : T.phase === 'done' ? 'Done' : 'Ready'}</div>
       <div class="big" id="tmLeft">${T.phase === 'done' ? '✓' : mmss(left)}</div><div class="mono">Hold ${Math.min(T.i + (T.phase === 'rest' ? 0 : 1), T.reps)} of ${T.reps}</div></div>
     ${!running ? `<div class="meta" style="margin-top:14px">
       <label class="f">Holds<input id="tm_reps" inputmode="numeric" value="${T.reps}"></label>
@@ -1657,7 +1670,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.go){ S.view = t.dataset.go; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.cl){ if (RUN.cl !== t.dataset.cl){ RUN.cl = t.dataset.cl; RUN.done = {}; } S.view = 'check'; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.ck !== undefined){ RUN.done[t.dataset.ck] = !RUN.done[t.dataset.ck]; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
-  if (t.dataset.tmstart){ const [r, w] = t.dataset.tmstart.split('x').map(Number); Object.assign(TIMER, {reps: r, work: w, rest: w, phase: 'idle', i: 0, end: 0, paused: 0}); TIMER.from = 'check'; S.view = 'timer'; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.tmstart){ const [r, w, re, alt] = t.dataset.tmstart.split('x').map(Number); Object.assign(TIMER, {reps: r, work: w, rest: isNaN(re) ? w : re, alt: isNaN(alt) ? 1 : alt, phase: 'idle', i: 0, end: 0, paused: 0}); TIMER.from = S.view === 'session' ? 'session' : 'check'; S.view = 'timer'; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.dredit){ S.curDrill = t.dataset.dredit; S.view = 'drilledit'; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.drstart){ if (S.view === 'drilledit') saveDrillForm(); return startDrill(t.dataset.drstart); }
   if (t.dataset.eqlog){ const e = equip(); e.events.push({id: uid(), type: t.dataset.eqlog, date: today(), note: ''}); saveSettings(); render(); toast('Logged for today'); return; }
@@ -1677,12 +1690,13 @@ document.addEventListener('click', ev => {
   if (a === 'dradd'){ const d = {id: 'dr_' + uid(), name: 'New drill', dry: true, shots: 20, desc: '', goal: ''}; S.settings.drills = [...drills(), d]; saveSettings(); S.curDrill = d.id; S.view = 'drilledit'; render(); window.scrollTo(0, 0); return; }
   if (a === 'dreditdone'){ saveDrillForm(); S.view = 'train'; render(); return; }
   if (a === 'drdel'){ $('#drDelConfirm').innerHTML = `<div class="confirm">Delete this drill? Sessions you already did stay. <button class="btn danger" data-act="drdelyes">Delete</button></div>`; return; }
-  if (a === 'drdelyes'){ S.settings.drills = drills().filter(x => x.id !== S.curDrill); saveSettings(); S.view = 'train'; render(); return; }
+  if (a === 'drdelyes'){ S.settings.drGone = [...(S.settings.drGone || []), S.curDrill]; S.settings.drills = drills().filter(x => x.id !== S.curDrill); saveSettings(); S.view = 'train'; render(); return; }
   if (a === 'dryplus' || a === 'dryminus'){ const s = curSession(); s.dryCount = Math.max(0, (s.dryCount || 0) + (a === 'dryplus' ? 1 : -1)); touch(s); const y = window.scrollY; renderSession($('#app')); window.scrollTo(0, y); const d = drills().find(x => x.id === s.drill); if (a === 'dryplus' && d && s.dryCount === d.shots){ beep(880, 300, 2); toast('Drill done'); } return; }
-  if (a === 'tmgo'){ const T = TIMER; if (T.phase !== 'done'){ T.reps = Math.max(1, parseInt($('#tm_reps')?.value) || T.reps); T.work = Math.max(3, parseInt($('#tm_work')?.value) || T.work); T.rest = Math.max(0, parseInt($('#tm_rest')?.value) || 0); } T.i = 0; T.paused = 0; T.phase = 'rest'; T.end = Date.now() + 5000; beep(660, 150); render(); tmTick(); return; }
+  if (a === 'holdtimer'){ Object.assign(TIMER, {alt: 1, phase: TIMER.phase === 'work' || TIMER.phase === 'rest' ? TIMER.phase : 'idle'}); TIMER.from = 'train'; S.view = 'timer'; render(); window.scrollTo(0, 0); return; }
+  if (a === 'tmgo'){ const T = TIMER; if (T.alt == null) T.alt = 1; if (T.phase !== 'done'){ T.reps = Math.max(1, parseInt($('#tm_reps')?.value) || T.reps); T.work = Math.max(3, parseInt($('#tm_work')?.value) || T.work); T.rest = Math.max(0, parseInt($('#tm_rest')?.value) || 0); } T.i = 0; T.paused = 0; T.phase = 'rest'; T.end = Date.now() + 5000; beep(660, 150); render(); tmTick(); return; }
   if (a === 'tmpause'){ const T = TIMER; if (T.paused){ T.end = Date.now() + T.paused; T.paused = 0; tmTick(); } else { T.paused = Math.max(0, T.end - Date.now()); } render(); return; }
   if (a === 'tmstop'){ Object.assign(TIMER, {phase: 'idle', i: 0, end: 0, paused: 0}); keepAwake(false); render(); return; }
-  if (a === 'tmback'){ S.view = TIMER.from === 'check' && RUN.cl ? 'check' : 'train'; TIMER.from = null; render(); return; }
+  if (a === 'tmback'){ S.view = TIMER.from === 'session' && curSession() ? 'session' : TIMER.from === 'check' && RUN.cl ? 'check' : 'train'; TIMER.from = null; render(); return; }
   if (a === 'simgo'){ const f = +$('#sim_f').value, paper = $('#sim_p').value === '1', prep = +$('#sim_prep').value; SIM = {format: f, paper, minutes: simMinutes(f, paper), phase: prep ? 'prep' : 'match', prepEnd: Date.now() + prep * 60e3, sighters: 0, shots: 0, series: [], start: Date.now(), pauseTotal: 0}; saveSim(); beep(660, 150); render(); return; }
   if (a === 'simsighter'){ SIM.sighters++; saveSim(); render(); return; }
   if (a === 'simmatch'){ simStartMatch(); return; }
