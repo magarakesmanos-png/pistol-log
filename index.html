@@ -1213,16 +1213,33 @@ function renderTrain(app){
   </div>`;
 }
 function drillRow({d, n, last}){ return `<div class="item note drow"><span class="tag nt ${d.dry ? '' : 'c'}">${d.fit ? 'F' : d.dry ? 'D' : 'L'}</span>
-        <button class="plinkt" data-dredit="${d.id}"><div class="t">${esc(d.name)}</div><div class="m">${d.fit ? 'Fitness' : d.dry ? 'Dry fire' : 'Live fire'} · ${d.shots} ${d.unit || 'shots'}${n ? ` · done ${n}× · last ${esc(shortDate(new Date(last.date + 'T12:00').getTime()))}` : ''}</div><div class="sn">${esc(snippet(d.desc, 100))}</div></button>
+        <button class="plinkt" data-dredit="${d.id}"><div class="t">${esc(d.name)}</div><div class="m">${d.fit ? 'Fitness' : d.dry ? 'Dry fire' : 'Live fire'} · ${d.shots} ${d.unit || 'shots'}${d.src ? ` · ${esc(d.src.split(/[:,(]/)[0].replace(/ \(.*$/, '').trim())}` : ''}${n ? ` · done ${n}× · last ${esc(shortDate(new Date(last.date + 'T12:00').getTime()))}` : ''}</div><div class="sn">${esc(snippet(d.desc, 100))}</div></button>
         <button class="btn primary" data-drstart="${d.id}">Start</button></div>`; }
-const drGroupName = d => d.grp || (d.src ? (/^Olympic Pistol/.test(d.src) ? 'Olympic Pistol' : d.src) : 'My drills');
+// Drills are grouped by what they train. Built-in and imported drills have a default; any drill can be re-categorised in its editor.
+const DR_CATS = [['hold', 'Holding & stability'], ['trigger', 'Trigger & follow-through'], ['sight', 'Sight alignment & aiming'], ['position', 'Position & grip'], ['balance', 'Balance'], ['breath', 'Breathing & rhythm'], ['mental', 'Mental & relaxation'], ['match', 'Match & pressure'], ['endurance', 'Endurance'], ['fitness', 'Strength & fitness'], ['warmup', 'Warm-up'], ['other', 'Other']];
+const DR_DEFAULT = {
+  hold: 'op_holdline op_holdseyes br03 br04 br42 tb05 tb11',
+  trigger: 'dr_eyes dr_dry30 dr_blank br08 br09 br14 tb08',
+  sight: 'op_line br02 br06 br07 br15 br16 br17 br20 tb02',
+  position: 'br01 br05 br29 br43 tb03 tb04',
+  balance: 'dr_feet op_feet',
+  breath: 'tb06 tb07',
+  mental: 'br23 br24 br25 br27 br30',
+  match: 'dr_series op_main40 op_routine15 br28 br41 tb01',
+  endurance: 'op_raises tb09 tb10',
+  fitness: 'op_abs op_band op_skip br11 br26',
+  warmup: 'op_warm24'
+};
+const drCat = d => d.cat || Object.keys(DR_DEFAULT).find(k => DR_DEFAULT[k].split(' ').includes(d.id)) || (d.fit ? 'fitness' : 'other');
+const drGroupName = d => (DR_CATS.find(c => c[0] === drCat(d)) || DR_CATS[DR_CATS.length - 1])[1];
 function drillGroups(ds){
   const q = S.drQ || '';
-  const list = q ? ds.filter(x => noteMatches({title: x.d.name, body: [x.d.desc, x.d.goal, x.d.src, x.d.grp].join(' ')}, q)) : ds;
+  const list = q ? ds.filter(x => noteMatches({title: x.d.name, body: [x.d.desc, x.d.goal, x.d.src, drGroupName(x.d)].join(' ')}, q)) : ds;
   if (!list.length) return `<div class="empty">No drill matches “${esc(q)}”.</div>`;
   const groups = []; list.forEach(x => { const g = drGroupName(x.d); let G = groups.find(y => y.g === g); if (!G) groups.push(G = {g, items: []}); G.items.push(x); });
   if (q) return `<div class="list">${list.map(drillRow).join('')}</div>`;
-  return groups.map((G, i) => `<details class="drgrp" ${i === 0 || S.drOpen?.[G.g] ? 'open' : ''} data-grp="${esc(G.g)}"><summary>${esc(G.g)} <span>${G.items.length}</span></summary><div class="list">${G.items.map(drillRow).join('')}</div></details>`).join('');
+  groups.sort((a, b) => DR_CATS.findIndex(c => c[1] === a.g) - DR_CATS.findIndex(c => c[1] === b.g));
+  return groups.map((G, i) => `<details class="drgrp" ${S.drOpen?.[G.g] ? 'open' : ''} data-grp="${esc(G.g)}"><summary>${esc(G.g)} <span>${G.items.length}</span></summary><div class="list">${G.items.map(drillRow).join('')}</div></details>`).join('');
 }
 function renderChecklist(app){
   const c = checklists().find(x => x.id === RUN.cl); if (!c){ S.view = 'train'; return renderTrain(app); }
@@ -1253,6 +1270,7 @@ function renderDrillEdit(app){
     <input class="titlein" id="dr_name" value="${esc(d.name)}" placeholder="Drill name" aria-label="Drill name">
     <div class="meta" style="margin-top:10px">
       <label class="f">Type<select id="dr_dry"><option value="1" ${d.dry && !d.fit ? 'selected' : ''}>Dry fire</option><option value="0" ${!d.dry ? 'selected' : ''}>Live fire</option><option value="2" ${d.fit ? 'selected' : ''}>Fitness</option></select></label>
+      <label class="f">Trains<select id="dr_cat">${DR_CATS.map(([k, l]) => `<option value="${k}" ${drCat(d) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="f">Shots<input id="dr_shots" inputmode="numeric" value="${d.shots}"></label>
       <label class="f">Target average per shot (live, optional)<input id="dr_avg" inputmode="decimal" value="${d.goalAvg || ''}" placeholder="e.g. 9.3"></label>
     </div>
@@ -1264,7 +1282,7 @@ function renderDrillEdit(app){
 function saveDrillForm(){
   const d = drills().find(x => x.id === S.curDrill); if (!d || !$('#dr_name')) return;
   S.settings.drills = drills();
-  Object.assign(d, {name: $('#dr_name').value.trim() || 'Drill', dry: $('#dr_dry').value !== '0', fit: $('#dr_dry').value === '2', shots: Math.max(1, parseInt($('#dr_shots').value) || 10), goalAvg: parseFloat($('#dr_avg').value) || null, desc: $('#dr_desc').value, goal: $('#dr_goal').value});
+  Object.assign(d, {name: $('#dr_name').value.trim() || 'Drill', dry: $('#dr_dry').value !== '0', fit: $('#dr_dry').value === '2', cat: $('#dr_cat').value, shots: Math.max(1, parseInt($('#dr_shots').value) || 10), goalAvg: parseFloat($('#dr_avg').value) || null, desc: $('#dr_desc').value, goal: $('#dr_goal').value});
   saveSettings();
 }
 function startDrill(id){
