@@ -260,6 +260,13 @@ table.tkin small{color:var(--muted);font-size:11px}
 .gin{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);flex:none}
 .gin input{width:76px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 8px;font-family:var(--f-mono);font-size:14px}
 .gnow{font-size:22px}
+.drgrp{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:8px;overflow:hidden}
+.drgrp>summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.drgrp>summary::-webkit-details-marker{display:none}
+.drgrp>summary::after{content:'▾';color:var(--muted);margin-left:8px}
+.drgrp:not([open])>summary::after{content:'▸'}
+.drgrp>summary span{margin-left:auto;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.drgrp>.list{border:0;border-top:1px solid var(--line);border-radius:0}
 .probbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:14px;margin-bottom:12px;background:transparent;width:100%;text-align:left;font-weight:500}
 @media (max-width:520px){
   .kpis{grid-template-columns:repeat(2,1fr)}
@@ -1181,11 +1188,11 @@ function renderTrain(app){
     <div class="section"><p class="eyebrow">Checklists</p><div class="list">
       ${checklists().map(c => `<button class="item note" data-cl="${c.id}"><span class="tag nt">✓</span><span style="min-width:0"><div class="t">${esc(c.name)}</div><div class="m">${c.items.length} steps${S.settings.clDone && S.settings.clDone[c.id] ? ` · last done ${esc(shortDate(S.settings.clDone[c.id]))}` : ''}</div></span></button>`).join('')}
     </div><button class="btn" data-act="cladd" style="margin-top:10px">${ICON.plus}New checklist</button></div>
-    <div class="section"><p class="eyebrow">Drills</p><div class="list">
-      ${ds.map(({d, n, last}) => `<div class="item note drow"><span class="tag nt ${d.dry ? '' : 'c'}">${d.fit ? 'F' : d.dry ? 'D' : 'L'}</span>
-        <button class="plinkt" data-dredit="${d.id}"><div class="t">${esc(d.name)}</div><div class="m">${d.fit ? 'Fitness' : d.dry ? 'Dry fire' : 'Live fire'} · ${d.shots} ${d.unit || 'shots'}${n ? ` · done ${n}× · last ${esc(shortDate(new Date(last.date + 'T12:00').getTime()))}` : ''}</div><div class="sn">${esc(snippet(d.desc, 100))}</div></button>
-        <button class="btn primary" data-drstart="${d.id}">Start</button></div>`).join('')}
-    </div><button class="btn" data-act="dradd" style="margin-top:10px">${ICON.plus}New drill</button></div>
+    <div class="section"><p class="eyebrow">Drills · ${ds.length}</p>
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="drSearch" type="search" placeholder="Search drills" value="${esc(S.drQ || '')}" autocomplete="off" aria-label="Search drills"></label>
+      <div id="drList">${drillGroups(ds)}</div>
+      <button class="btn" data-act="dradd" style="margin-top:10px">${ICON.plus}New drill</button></div>
+
     <div class="section"><p class="eyebrow">Pistol & equipment</p><div class="panel">
       <div class="stats">
         <div class="stat ${gs.due ? 'due' : ''}"><div class="l">O-ring grease (every 1000 shots)</div><div class="v">${gs.last ? `~${gs.n} shots since ${esc(shortDate(new Date(gs.last.date + 'T12:00').getTime()))}` : 'not recorded yet'}</div></div>
@@ -1204,6 +1211,18 @@ function renderTrain(app){
         <button class="iconbtn" data-evdel="${e.id}" aria-label="Delete entry">✕</button></div>`).join('')}</div>` : ''}
     </div></div>
   </div>`;
+}
+function drillRow({d, n, last}){ return `<div class="item note drow"><span class="tag nt ${d.dry ? '' : 'c'}">${d.fit ? 'F' : d.dry ? 'D' : 'L'}</span>
+        <button class="plinkt" data-dredit="${d.id}"><div class="t">${esc(d.name)}</div><div class="m">${d.fit ? 'Fitness' : d.dry ? 'Dry fire' : 'Live fire'} · ${d.shots} ${d.unit || 'shots'}${n ? ` · done ${n}× · last ${esc(shortDate(new Date(last.date + 'T12:00').getTime()))}` : ''}</div><div class="sn">${esc(snippet(d.desc, 100))}</div></button>
+        <button class="btn primary" data-drstart="${d.id}">Start</button></div>`; }
+const drGroupName = d => d.grp || (d.src ? (/^Olympic Pistol/.test(d.src) ? 'Olympic Pistol' : d.src) : 'My drills');
+function drillGroups(ds){
+  const q = S.drQ || '';
+  const list = q ? ds.filter(x => noteMatches({title: x.d.name, body: [x.d.desc, x.d.goal, x.d.src, x.d.grp].join(' ')}, q)) : ds;
+  if (!list.length) return `<div class="empty">No drill matches “${esc(q)}”.</div>`;
+  const groups = []; list.forEach(x => { const g = drGroupName(x.d); let G = groups.find(y => y.g === g); if (!G) groups.push(G = {g, items: []}); G.items.push(x); });
+  if (q) return `<div class="list">${list.map(drillRow).join('')}</div>`;
+  return groups.map((G, i) => `<details class="drgrp" ${i === 0 || S.drOpen?.[G.g] ? 'open' : ''} data-grp="${esc(G.g)}"><summary>${esc(G.g)} <span>${G.items.length}</span></summary><div class="list">${G.items.map(drillRow).join('')}</div></details>`).join('');
 }
 function renderChecklist(app){
   const c = checklists().find(x => x.id === RUN.cl); if (!c){ S.view = 'train'; return renderTrain(app); }
@@ -1748,6 +1767,7 @@ document.addEventListener('input', ev => {
     if (el.dataset.nfield === 'kind') render();
     return;
   }
+  if (el.id === 'drSearch'){ S.drQ = el.value; const ds = drills().map(d => { const done = allSessions().filter(s => s.drill === d.id); return {d, n: done.length, last: done[0]}; }); $('#drList').innerHTML = drillGroups(ds); return; }
   if (el.dataset.goal){ goals()[el.dataset.goal] = el.value; saveSettings(); return; }
   if (el.dataset.remind){ S.settings.remind = el.value; saveSettings(); toast('Saved'); return; }
   if (el.dataset.eq){ equip()[el.dataset.eq] = el.value; saveSettings(); return; }
@@ -1761,6 +1781,7 @@ document.addEventListener('input', ev => {
   if (el.dataset.ser !== undefined){ s.comp.series = s.comp.series || []; s.comp.series[+el.dataset.ser] = el.value; touch(s); refreshComp(); }
 });
 document.addEventListener('change', ev => { if (ev.target.dataset.goal) setTimeout(() => { if (S.view === 'progress'){ const y = window.scrollY; render(); window.scrollTo(0, y); } }, 0); });
+document.addEventListener('toggle', ev => { const g = ev.target.dataset && ev.target.dataset.grp; if (g){ S.drOpen = S.drOpen || {}; S.drOpen[g] = ev.target.open; } }, true);
 let toastT; function toast(m){ const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
 
 // ---------- scanning ----------
@@ -1956,7 +1977,7 @@ function renderData(app){
 function toCSV(rows){ return rows.map(r => r.map(v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n'); }
 async function exportFile(kind){
   const ses = allSessions(); let name, data;
-  if (kind === 'json'){ name = `air-pistol-log-${today()}.json`; data = JSON.stringify({app: 'air-pistol-log', version: 1, exportedAt: new Date().toISOString(), sessions: ses, notes: allNotes(), settings: S.settings}, null, 1); }
+  if (kind === 'json'){ name = `air-pistol-log-${today()}.json`; data = JSON.stringify({app: 'air-pistol-log', version: 1, exportedAt: new Date().toISOString(), sessions: ses, notes: allNotes(), settings: S.settings, drills: drills()}, null, 1); }
   else if (kind === 'csv'){
     name = `air-pistol-sessions-${today()}.csv`;
     data = toCSV([['date', 'type', 'name', 'place', 'shots', 'total', 'decimal', 'inner_tens', 'avg_per_shot', 'final_score', 'format', 'placement', 'final_decimal', 'notes'],
@@ -1989,7 +2010,17 @@ function importText(txt){
   try {
     const j = JSON.parse(txt); const list = Array.isArray(j) ? j : j.sessions;
     if (!Array.isArray(list)) throw new Error('bad');
-    let n = 0, nn = 0;
+    let n = 0, nn = 0, nd = 0;
+    if (Array.isArray(j.drills)){
+      const cur = drills().slice();
+      for (const d of j.drills){
+        if (!d || typeof d.id !== 'string' || !d.name) continue;
+        const k = cur.findIndex(x => x.id === d.id), c = JSON.parse(JSON.stringify(d));
+        c.shots = Math.max(1, parseInt(c.shots) || 10);
+        if (k >= 0) cur[k] = c; else cur.push(c); nd++;
+      }
+      if (nd){ S.settings.drills = cur; S.settings.drGone = (S.settings.drGone || []).filter(id => !j.drills.some(d => d.id === id)); saveSettings(); }
+    }
     for (const x of (Array.isArray(j.notes) ? j.notes : [])){
       if (!x || typeof x.id !== 'string' || !x.id.startsWith('note_')) continue;
       const loc = S.notes[x.id];
@@ -2002,7 +2033,7 @@ function importText(txt){
       const loc = S.sessions[s.id];
       if (!loc || (s.updatedAt || 0) > (loc.updatedAt || 0)){ const c = JSON.parse(JSON.stringify(s)); S.sessions[s.id] = c; c.updatedAt = (s.updatedAt || Date.now()); c.localOnly = true; writeCache(); pushDoc(s.id); n++; }
     }
-    render(); toast(n || nn ? `Imported ${[n ? `${n} session${n > 1 ? 's' : ''}` : '', nn ? `${nn} note${nn > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ')}` : 'Nothing new in that file');
+    render(); toast(n || nn || nd ? `Imported ${[n ? `${n} session${n > 1 ? 's' : ''}` : '', nn ? `${nn} note${nn > 1 ? 's' : ''}` : '', nd ? `${nd} drill${nd > 1 ? 's' : ''}` : ''].filter(Boolean).join(', ')}` : 'Nothing new in that file');
   } catch (e){ toast('That is not an Air Pistol Log backup.'); }
 }
 
