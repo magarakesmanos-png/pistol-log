@@ -267,6 +267,80 @@ table.tkin small{color:var(--muted);font-size:11px}
 .drgrp:not([open])>summary::after{content:'▸'}
 .drgrp>summary span{margin-left:auto;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
 .drgrp>.list{border:0;border-top:1px solid var(--line);border-radius:0}
+/* category hues: --cc for stripes and fills, --cct for text on the page background */
+.cc-trigger{--cc:#C9361A} .cc-sights{--cc:#2F6FB5} .cc-stability{--cc:#2E7A4C} .cc-position{--cc:#8A5A12} .cc-grip{--cc:#7A4FB0}
+.cc-breathing{--cc:#1E8A8A} .cc-mental{--cc:#B0367A} .cc-routine{--cc:#C26A10} .cc-training{--cc:#3F5FAE} .cc-fitness{--cc:#4C8A1E}
+.cc-maintenance{--cc:#5B6560} .cc-other{--cc:#5B6560}
+[class*="cc-"]{--cct:color-mix(in oklab, var(--cc) 82%, var(--ink))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) [class*="cc-"]{--cct:color-mix(in oklab, var(--cc) 55%, white)}}
+:root[data-theme="dark"] [class*="cc-"]{--cct:color-mix(in oklab, var(--cc) 55%, white)}
+.hero{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;border:0;border-radius:14px;padding:18px 18px 16px;margin-bottom:10px;color:#fff;
+  background:linear-gradient(135deg, var(--cc), color-mix(in oklab, var(--cc) 55%, #111));box-shadow:0 6px 18px -10px var(--cc)}
+.hero .hk{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.hero .ht{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.05;text-wrap:balance}
+.hero .hp{font-size:15px;line-height:1.45;opacity:.92;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hero .hgo{margin-top:4px;font-weight:600;font-size:14px;align-self:flex-start;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:99px}
+.readprog{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);margin:0 0 14px}
+.readprog .bar i{background:var(--good)}
+.ncards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.ncard{position:relative;display:flex;flex-direction:column;gap:5px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 14px 12px 18px;overflow:hidden;min-width:0}
+.ncard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cc)}
+.ncard .nk{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--cct)}
+.ncard .nk b{font-weight:700} .ncard .okc{color:var(--good)} .ncard .opc{color:var(--warn)}
+.ncard .nt2{font-family:var(--f-display);font-weight:700;font-size:21px;line-height:1.12;text-wrap:balance}
+.ncard .np{font-size:14px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ncard .np.sol b{color:var(--good)}
+.ncard .nmeta{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);margin-top:2px}
+.udot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cc);margin-right:2px}
+.starred{color:var(--warn);font-weight:600}
+.readbar{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-left:5px solid var(--cc);background:var(--surface);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:600;font-size:15px}
+.readbar small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--cct)}
+.reader .kicker{font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cct,var(--accent))}
+.atitle{font-family:var(--f-display);font-weight:700;font-size:38px;line-height:1.02;margin:6px 0 14px;text-wrap:balance}
+.abody,.art .pcard{font-size:17px;line-height:1.65;max-width:65ch}
+.abody p{margin:0 0 14px}
+.abody p.lead,.reader p.lead{font-size:19.5px;line-height:1.55;color:var(--ink)}
+.abody h3{font-family:var(--f-display);font-weight:700;font-size:24px;margin:26px 0 8px;color:var(--cct);line-height:1.1}
+.abody ul.dots{list-style:none;padding:0;margin:0 0 16px}
+.abody ul.dots li{position:relative;padding-left:22px;margin-bottom:9px}
+.abody ul.dots li::before{content:"";position:absolute;left:4px;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--cc,var(--accent));transform:rotate(45deg)}
+.abody ol.steps{list-style:none;padding:0;margin:0 0 18px;counter-reset:st;display:flex;flex-direction:column;gap:10px}
+.abody ol.steps li{counter-increment:st;display:grid;grid-template-columns:36px 1fr;gap:2px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.abody ol.steps li::before{content:counter(st);grid-row:span 2;font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1;color:var(--cc,var(--accent));text-align:center;padding-top:2px}
+.abody ol.steps li b{font-weight:600} .abody ol.steps li span{color:var(--muted);font-size:15.5px;line-height:1.5}
+.abody blockquote{margin:18px 0;padding:4px 0 4px 16px;border-left:4px solid var(--cc,var(--accent));font-family:var(--f-display);font-size:23px;line-height:1.25;font-weight:600}
+.keybox{background:color-mix(in oklab, var(--cc,var(--accent)) 10%, var(--surface));border:1px solid color-mix(in oklab, var(--cc,var(--accent)) 35%, var(--line));border-radius:12px;padding:14px 16px 4px;margin:22px 0}
+.keyh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cct,var(--accent));margin-bottom:8px}
+.pstate{display:inline-block;font-weight:600;font-size:14px;padding:5px 12px;border-radius:99px;background:var(--accent-soft);color:var(--warn);margin-bottom:12px}
+.pstate.ok{color:var(--good);background:color-mix(in oklab, var(--good) 14%, var(--surface))}
+.art .pcard{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px 4px;margin-bottom:12px}
+.art .pcard.sol{border-color:color-mix(in oklab, var(--good) 45%, var(--line))} .art .pcard.sol .keyh{color:var(--good)}
+.srcpill{display:inline-block;margin:6px 0 4px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
+.readend{margin:26px 0 8px;text-align:center;font-size:14px;color:var(--muted);padding:14px;border-top:1px dashed var(--line)}
+.readend.done{color:var(--good);font-weight:600}
+.iconbtn.on{color:var(--warn);border-color:var(--warn)}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pcard2{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px;border-top:4px solid var(--pc);min-width:0}
+.g-home{--pc:#2F6FB5} .g-range{--pc:var(--accent)} .g-phys{--pc:#4C8A1E} .g-mind{--pc:#B0367A}
+.pcard2 .pk{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pcard2 .pt{font-family:var(--f-display);font-weight:700;font-size:21px;line-height:1.1}
+.pcard2 .pd{font-size:14px;color:var(--muted)} .pcard2 .pdn{font-size:12px;color:var(--good);font-weight:600}
+.plansteps{list-style:none;padding:0;margin:14px 0;display:flex;flex-direction:column;gap:8px}
+.plansteps li{display:grid;grid-template-columns:34px 1fr;gap:12px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px}
+.plansteps .sn2{font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1;color:var(--accent);text-align:center}
+.plansteps b{display:block;font-size:16px} .plansteps span{font-size:14.5px;color:var(--muted)}
+.plansteps details,.pbody details{margin-top:6px;font-size:14px} .plansteps summary,.pbody summary{cursor:pointer;color:var(--accent);font-weight:600}
+.aboutbox{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin-top:12px}
+.aboutbox>summary{cursor:pointer;font-weight:600}
+.aboutbox .abody{font-size:15.5px;margin-top:10px}
+.pstep{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.pstep:first-of-type{border-top:0}
+.pchk{border:0;background:none;padding:0}
+.pchk .box{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:16px;color:var(--muted)}
+.pstep.on .pchk .box{background:var(--good);border-color:var(--good);color:#fff}
+.pstep.on .pbody>b{text-decoration:line-through;color:var(--muted)}
+.pbody{display:flex;flex-direction:column;gap:2px;min-width:0} .pbody>span{font-size:14px;color:var(--muted)}
+@media (max-width:520px){.atitle{font-size:32px}.hero .ht{font-size:26px}}
 .probbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:14px;margin-bottom:12px;background:transparent;width:100%;text-align:left;font-weight:500}
 @media (max-width:520px){
   .kpis{grid-template-columns:repeat(2,1fr)}
@@ -607,6 +681,7 @@ function removeSession(id){
 }
 async function initStorage(){
   S.sessions = readCache();
+  migratePracticeNotes();
   S.storage = 'local'; render();
   if (!FIREBASE_CONFIG) return;
   S.storage = 'connecting'; updateChip();
@@ -702,6 +777,7 @@ function sessionScore(s){
   const st = groupStats(s.shots);
   if (!st.n && s.sim && s.sim.series.length){ const t = s.sim.series.reduce((a, b) => a + b, 0); return {main: String(t), sub: `sim · ${s.sim.series.length * 10} sh`, avg: t / (s.sim.series.length * 10)}; }
   if (!st.n && s.dryCount) return {main: String(s.dryCount), sub: 'dry shots', avg: null};
+  if (!st.n && s.plan && planById(s.plan)) return {main: `${planDone(s)}/${planById(s.plan).steps.length}`, sub: 'steps', avg: null};
   return st.n ? {main: String(st.total), sub: `${st.n} sh · ${fmt2(st.avg)}`, avg: st.avg} : {main: '—', sub: 'no shots', avg: null};
 }
 function exampleSession(){
@@ -823,7 +899,7 @@ function storageChip(){
 }
 function updateChip(){ document.querySelectorAll('.chip.st').forEach(el => { el.outerHTML = storageChip(); }); }
 function render(){
-  const tab = S.view === 'session' ? 'home' : (S.view === 'note' || S.view === 'manual') ? 'notes' : ['check', 'checkedit', 'drilledit', 'timer', 'sim'].includes(S.view) ? 'train' : S.view;
+  const tab = S.view === 'session' ? 'home' : (S.view === 'note' || S.view === 'manual') ? 'notes' : ['check', 'checkedit', 'drilledit', 'timer', 'sim', 'plan'].includes(S.view) ? 'train' : S.view;
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
   const app = $('#app');
   if (S.view === 'session' && curSession()) return renderSession(app);
@@ -832,6 +908,7 @@ function render(){
   if (S.view === 'notes') return renderNotes(app);
   if (S.view === 'manual') return renderManual(app);
   if (S.view === 'train') return renderTrain(app);
+  if (S.view === 'plan') return renderPlan(app);
   if (S.view === 'check') return renderChecklist(app);
   if (S.view === 'checkedit') return renderChecklistEdit(app);
   if (S.view === 'drilledit') return renderDrillEdit(app);
@@ -870,6 +947,7 @@ function renderHome(app){
     ${FIREBASE_CONFIG && cloud.ready && !cloud.user ? `<div class="warnbox row" style="margin-bottom:12px;justify-content:space-between"><span>Sign in with Google to save your sessions automatically.</span><button class="btn" data-act="signin">Sign in</button></div>` : ''}
     ${(() => { const due = backupDue(); if (due === null) return ''; return `<div class="warnbox row" style="margin-bottom:12px;justify-content:space-between"><span>${due ? `Last backup ${agoText(due)}.` : 'You haven’t made a backup yet.'} Save one to Google Drive so you don’t lose your sessions and notes.</span><button class="btn" data-act="backupnow">Back up now</button></div>`; })()}
     ${greaseStatus().due ? `<button class="probbar" data-tab="train"><span>About ${greaseStatus().n} shots since you greased the O-rings. The manual says every 1000.</span><span aria-hidden="true">→</span></button>` : ''}
+    ${(() => { const t = todaysRead(); return t && !isRead(t) ? `<button class="readbar ${catCls(t.cat)}" data-note="${t.id}"><span><small>Today’s read · ${readMin(t)} min</small>${esc(t.title)}</span><span aria-hidden="true">→</span></button>` : ''; })()}
     ${(() => { const k = openProblems().length; return k ? `<button class="probbar" data-act="showopen"><span>${k} open problem${k > 1 ? 's' : ''} in your notebook</span><span aria-hidden="true">→</span></button>` : ''; })()}
     <div class="newrow">
       <button class="newbtn" data-new="practice"><b>New practice</b><span>Free shooting, any number of shots</span></button>
@@ -927,10 +1005,10 @@ function renderSession(app){
     ${ro ? '<div class="warnbox" style="margin-bottom:12px">Example session. Nothing here is saved. Go back and start a practice to record your own shots.</div>' : ''}
     <input class="titlein" id="s_title" data-field="title" value="${esc(s.title)}" placeholder="${comp ? 'Competition name' : 'Practice name'}" ${ro ? 'readonly' : ''} aria-label="Session name">
     ${!comp ? `<div class="meta" style="margin-top:8px"><label class="f">Date<input id="s_date" type="date" data-field="date" value="${esc(s.date)}" ${ro ? 'readonly' : ''}></label><label class="f">Place<input id="s_loc" data-field="location" value="${esc(s.location)}" placeholder="Range" ${ro ? 'readonly' : ''}></label><label class="f">Pellets<input id="s_pel" data-field="pellet" value="${esc(s.pellet || '')}" placeholder="Brand, batch" ${ro ? 'readonly' : ''}></label></div>` : ''}
-    <div class="section" ${s.drill && drills().find(x => x.id === s.drill)?.fit ? 'hidden' : ''}>${head}</div>
-    ${drillCard(s)}${simCard(s)}
+    <div class="section" ${(s.drill && drills().find(x => x.id === s.drill)?.fit) || (s.plan && planById(s.plan) && !planById(s.plan).steps.some(st => stepInfo(st).live)) ? 'hidden' : ''}>${head}</div>
+    ${drillCard(s)}${planCard(s)}${simCard(s)}
     ${compBlock}
-    <div class="section" ${s.drill && drills().find(x => x.id === s.drill)?.fit ? 'hidden' : ''}><p class="eyebrow">${comp ? 'Shot plot (optional)' : 'Target'}</p>
+    <div class="section" ${(s.drill && drills().find(x => x.id === s.drill)?.fit) || (s.plan && planById(s.plan) && !planById(s.plan).steps.some(st => stepInfo(st).live)) ? 'hidden' : ''}><p class="eyebrow">${comp ? 'Shot plot (optional)' : 'Target'}</p>
       <div class="tgtbox" id="tgt"></div>
       ${ro ? '' : `<div class="toolbar">
         <button class="btn primary" data-act="cam">${ICON.cam}Scan target</button>
@@ -1185,6 +1263,7 @@ function renderTrain(app){
       <button class="newbtn" data-go="sim"><b>Match simulator</b><span>Real match clock, series and pace</span></button>
       <button class="newbtn" data-act="holdtimer"><b>Hold timer</b><span>${TIMER.reps} × ${TIMER.work} s, alternate arms</span></button>
     </div>
+    <div class="section"><p class="eyebrow">Trainings · ${PLANS.length}</p><p class="hint" style="margin-top:0">Complete sessions, step by step. Tap one to see the plan, then start it.</p>${renderPlans()}</div>
     <div class="section"><p class="eyebrow">Checklists</p><div class="list">
       ${checklists().map(c => `<button class="item note" data-cl="${c.id}"><span class="tag nt">✓</span><span style="min-width:0"><div class="t">${esc(c.name)}</div><div class="m">${c.items.length} steps${S.settings.clDone && S.settings.clDone[c.id] ? ` · last done ${esc(shortDate(S.settings.clDone[c.id]))}` : ''}</div></span></button>`).join('')}
     </div><button class="btn" data-act="cladd" style="margin-top:10px">${ICON.plus}New checklist</button></div>
@@ -1461,6 +1540,165 @@ function fieldCompare(){
 }
 const REMIND = [['comp', 'After every competition, and weekly'], ['3', 'Every 3 days'], ['7', 'Every week'], ['14', 'Every 2 weeks'], ['off', 'Never']];
 
+// ---------- trainings: step-by-step sessions built from drills ----------
+// A step can point to a drill (its description, counter and timer are used), a checklist, or just describe what to do.
+const PG = {home: 'At home (dry fire)', range: 'At the range', phys: 'Physical', mind: 'Mental & competition prep'};
+const OPS = 'Olympic Pistol';
+const PLANS = [
+  {id: 'pl_home', g: 'home', name: 'Home dry-fire workout', where: 'Home', min: 45, trains: 'Balance, grip feel and trigger', about: 'home', src: 'Your home workout note and ' + OPS + ': My first precision air pistol training programme', steps: [
+    {t: 'Warm-up', d: 'At least 5 minutes of body warm-up and light stretching.', cl: 'cl_warm'},
+    {drill: 'dr_feet', t: 'Feet together', d: '20 dry shots at a small mark with your feet together.'},
+    {drill: 'dr_eyes', t: 'Eyes closed, eyes open', d: '20 dry shots, alternating.'},
+    {drill: 'dr_dry30', t: 'Dry fire on a pistol target', d: '30 dry shots with your full routine.'},
+    {t: 'Stretching', d: 'At least 10 minutes.'}]},
+  {id: 'pl_fftir', g: 'home', name: 'Pre-shooting warm-up', where: 'Home or range', min: 25, trains: 'Ready body and mind before shooting', about: 'fftir', src: OPS + ': Warm-up by the French Shooting Federation', steps: [
+    {t: 'General warm-up', d: 'Feet to head, slowly.', cl: 'cl_warm'},
+    {drill: 'op_feet', t: 'Foot release', d: 'Tennis ball under each foot for better floor contact.'},
+    {drill: 'op_holdseyes', t: 'Holds with eyes closed', d: '15 × 15 s, alternating arms.'},
+    {t: 'Dry fire', d: 'A few dry shots with your full shot routine.', count: 10},
+    {t: 'Mental warm-up', d: 'Visualise your shooting and read your shot routine or notes.'}]},
+  {id: 'pl_brhome', g: 'home', name: 'Holding, grip and trigger', where: 'Home', min: 45, trains: 'Holding, grip, trigger and wrist', about: 'br', src: 'Built from Ray Brummell’s drills', steps: [
+    {drill: 'br01', t: 'Mirror position hold', d: 'Hold your position against a line in the mirror, 10 s × 5.'},
+    {drill: 'br02', t: 'Blank wall', d: 'Sight alignment held for 10 s, no trigger, × 10.'},
+    {drill: 'br03', t: 'Holding card', d: 'Hold inside a 30 mm circle from 3 m, 10 s × 10.'},
+    {drill: 'br04', t: 'Holding card, other arm', d: '10 s × 5 with the other arm.'},
+    {drill: 'br05', t: 'Grip with eyes closed', d: 'Take the grip, check the sights line up without correcting.'},
+    {drill: 'br08', t: 'Seated trigger feel', d: '20 dry shots seated, feeling pressure and release.'},
+    {drill: 'br09', t: 'Squeeze-fire and dry fire', d: '20 squeeze-fire + 20 dry, sights undisturbed.'},
+    {drill: 'br14', t: 'Eyes closed: balance and trigger', d: 'Close your eyes in the aim, dry fire, open and check.'},
+    {drill: 'br11', t: 'Wrist isometrics', d: '10 s pushes each direction, 5 times.'}]},
+  {id: 'pl_tbdry', g: 'home', name: 'Dry focus day', where: 'Home', min: 45, trains: 'Focus, active aiming, feeling for position', about: 'tb', src: 'Built from TrainingsBuddy exercises', steps: [
+    {drill: 'tb08', t: 'Klick-Klack', d: '3 × 20 dry shots, 5 min break between.'},
+    {drill: 'tb02', t: 'Master Painter', d: 'Paint a movement on the target before each shot.'},
+    {drill: 'tb04', t: 'Matter of feeling', d: '10 dry shots blindfolded.'}]},
+  {id: 'pl_range1', g: 'range', name: 'First precision programme', where: 'Range', min: 90, trains: 'Feel, level sights, recovery after a bad shot, holding', about: 'op08', src: OPS + ': My first precision air pistol training programme', steps: [
+    {t: 'Warm-up', d: 'At least 5 minutes.', cl: 'cl_warm'},
+    {drill: 'op_warm24', t: 'Range warm-up 24', d: '8 dry eyes closed, 8 dry eyes open, 8 live.'},
+    {drill: 'op_line', t: 'Horizontal line', d: '20 shots at a thick horizontal line.'},
+    {drill: 'op_main40', t: '40 shots, dry after a weak shot', d: 'After any shot below 9, two dry shots.'},
+    {drill: 'op_holdline', t: 'Hold around the black', d: '3 times each direction, from 3 m.'},
+    {t: 'Stretching', d: 'At least 15 minutes.'}]},
+  {id: 'pl_brrange', g: 'range', name: 'Alignment and clicks', where: 'Range', min: 75, trains: 'Sight alignment, sight adjustment, position', about: 'br', src: 'Built from Ray Brummell’s drills', steps: [
+    {t: 'Warm-up', d: 'Your usual warm-up.', cl: 'cl_warm'},
+    {drill: 'br16', t: 'Reversed target', d: '15 shots, only sight alignment.'},
+    {drill: 'br17', t: 'Used target', d: '15 shots, only alignment, don’t check.'},
+    {drill: 'br20', t: 'Click calibration', d: '5-shot groups moving 10 clicks each way.'},
+    {drill: 'br29', t: 'Break the position', d: '20 shots, rebuild the position each shot.'},
+    {drill: 'br42', t: '10-second hold before the shot', d: 'Hold 10 s in the aim, then shoot.'}]},
+  {id: 'pl_tbpos', g: 'range', name: 'Position day', where: 'Range', min: 75, trains: 'Setting up and feeling the position', about: 'tb', src: 'Built from TrainingsBuddy exercises', steps: [
+    {drill: 'tb03', t: '(7×7)+1 = 50', d: '50 shots, rebuild the position every 7.'},
+    {drill: 'tb04', t: 'Matter of feeling', d: '10 dry shots blindfolded.'},
+    {drill: 'tb05', t: 'Instinctive Feeling', d: 'Shots in a row with a calm stance; restart when focus drops.'}]},
+  {id: 'pl_tbrhythm', g: 'range', name: 'Rhythm and breathing day', where: 'Range', min: 60, trains: 'Rhythm, breathing, follow-through', about: 'tb', src: 'Built from TrainingsBuddy exercises', steps: [
+    {drill: 'tb06', t: 'Feel the beat', d: 'Time 5 shots, then match that rhythm.'},
+    {drill: 'tb07', t: 'Piano, piano…', d: 'Lower from the target edge in about 4 seconds.'},
+    {drill: 'tb11', t: 'Keep it up', d: 'Extra-long follow-through, each arm.'}]},
+  {id: 'pl_tbstart', g: 'range', name: 'Start and endurance day', where: 'Range', min: 120, trains: 'Strong start of a match, lasting to the end', about: 'tb', src: 'Built from TrainingsBuddy exercises', steps: [
+    {drill: 'tb01', t: 'Rocket Launch', d: 'Three strings with less and less sighting time.'},
+    {drill: 'tb10', t: 'Prove endurance', d: '80 shots in 80 minutes.'}]},
+  {id: 'pl_strength', g: 'phys', name: 'Shooter’s strength circuit', where: 'Home', min: 35, fit: true, trains: 'Core, shoulders and stamina', about: 'ophome', src: OPS + ': Home physical and technical training exercises', steps: [
+    {drill: 'op_abs', t: 'Tabata abs', d: '30 s work / 30 s rest, 3–5 rounds.'},
+    {drill: 'op_band', t: 'Shoulder band workout', d: '6 exercises × 10 reps.'},
+    {t: 'Plank', d: 'Hold a plank, full or on your knees, as long as you can with good form.'},
+    {drill: 'op_skip', t: 'Rope skipping', d: '1-minute sets with rest between.'}]},
+  {id: 'pl_mobility', g: 'phys', name: 'Shoulder and back mobility', where: 'Home', min: 25, fit: true, trains: 'Shoulder health and posture', about: 'ophome', src: OPS + ': Home exercises (USA Shooting strength & conditioning)', steps: [
+    {t: 'Thoracic mobility', d: 'Foam-roller extension crunches and snow angels, then a side plank each side.'},
+    {t: 'Shoulder mobility', d: 'Wall circles and slow, full-range shoulder and shoulder-blade circles.'},
+    {t: 'Upper back', d: 'Band pull-aparts, Ys and serratus punches, 10 each.', count: 3, unit: 'exercises'},
+    {t: 'Rotator cuff', d: 'Banded external rotations at 90/90 and with the arm by your side, 10 each arm.'},
+    {t: 'Slow lowering', d: 'Hold the pistol or a light weight out to the side and lower it as slowly as you can, 5 times.', count: 5, unit: 'reps'}]},
+  {id: 'pl_balance', g: 'phys', name: 'Feet and balance', where: 'Home or range', min: 15, trains: 'Balance and posture', about: 'pilates', src: OPS + ': Pilates for pistol shooters (Christina MacDonald)', steps: [
+    {drill: 'op_feet', t: 'Foot release', d: 'Tennis ball under each foot.'},
+    {t: 'Posture check', d: 'In your stance: weight even, shoulders down, chest open, stomach lightly engaged.'},
+    {drill: 'dr_feet', t: 'Feet together', d: 'Dry shots at a small mark with your feet together.'}]},
+  {id: 'pl_endur', g: 'phys', name: 'Match endurance', where: 'Home, on a day without shooting', min: 30, fit: true, trains: 'Raising the pistol through a whole match', about: 'pilates', src: OPS + ': Pilates for pistol shooters; Ray Brummell’s drills', steps: [
+    {drill: 'op_raises', t: 'Match raises', d: '65–80 raises with your routine, resting as in a match.'},
+    {drill: 'br26', t: 'Modified Skanaker', d: '1 kg held 10 s, alternating arms, 9 per arm.'}]},
+  {id: 'pl_gymU', g: 'phys', name: 'Gym: upper body', where: 'Gym', min: 60, fit: true, trains: 'Upper-body strength', about: 'gym', src: 'Your gym notes', steps: [
+    {t: 'Chest', d: 'Compound exercise.', count: 3, unit: 'sets'}, {t: 'Back', d: 'Compound exercise.', count: 3, unit: 'sets'}, {t: 'Shoulders', d: 'Compound exercise.', count: 3, unit: 'sets'},
+    {t: 'Chest', d: 'Isolation or machine. 3-second negatives when it makes sense.', count: 2, unit: 'sets'}, {t: 'Back', d: 'Isolation or machine. 3-second negatives.', count: 2, unit: 'sets'}, {t: 'Shoulders', d: 'Isolation or machine. 3-second negatives.', count: 2, unit: 'sets'},
+    {t: 'Triceps', d: 'Isolation, machine or cable. 3-second negatives.', count: 3, unit: 'sets'}, {t: 'Biceps', d: 'Isolation, machine or cable. 3-second negatives.', count: 3, unit: 'sets'}]},
+  {id: 'pl_gymL', g: 'phys', name: 'Gym: lower body', where: 'Gym', min: 60, fit: true, trains: 'Lower-body strength and core', about: 'gym', src: 'Your gym notes', steps: [
+    {t: 'Quads', d: 'Compound exercise.', count: 3, unit: 'sets'}, {t: 'Hamstrings', d: 'Compound exercise.', count: 3, unit: 'sets'}, {t: 'Calves', d: 'Taxing machine or isolation.', count: 3, unit: 'sets'},
+    {t: 'Quads', d: 'Isolation or machine. 3-second negatives.', count: 2, unit: 'sets'}, {t: 'Hamstrings', d: 'Isolation or machine. 3-second negatives.', count: 2, unit: 'sets'}, {t: 'Calves', d: 'Isolation or machine. 3-second negatives.', count: 2, unit: 'sets'},
+    {t: 'Abs', d: 'Isolation, machine or cable.', count: 3, unit: 'sets'}, {t: 'Abs, lower back or obliques', d: 'Isolation, machine or cable.', count: 3, unit: 'sets'}]},
+  {id: 'pl_brmind', g: 'mind', name: 'Relaxation and rehearsal', where: 'Home', min: 25, trains: 'Calm body, clear image of the shot', about: 'br', src: 'Built from Ray Brummell’s drills', steps: [
+    {drill: 'br24', t: 'Jacobson relaxation', d: 'Tense and relax each muscle group, feet to head.'},
+    {drill: 'br23', t: 'Stability image', d: 'Become a rock: 3 slow belly breaths.'},
+    {drill: 'br27', t: 'Rehearse a shot', d: 'Ten perfect shots in your mind, in real time.'}]},
+  {id: 'pl_brcomp', g: 'mind', name: 'Competition rehearsal', where: 'Range', min: 90, trains: 'Performing under pressure, following a plan', about: 'br', src: 'Built from Ray Brummell’s drills', steps: [
+    {drill: 'br25', t: 'Centring', d: 'Seated: smile, relax, 3 belly breaths, key points of the next shot.'},
+    {drill: 'br30', t: 'Match visualisation', d: 'Run through the match plan in detail.'},
+    {drill: 'br41', t: 'Control competition', d: '25 shots in 50 minutes under match conditions.'},
+    {drill: 'br28', t: 'Step shooting', d: 'Pressure steps, each completed before the next.'}]}
+];
+// Notes that were really trainings: their text now lives with the training, not in the notebook.
+const PRACTICE_NOTES = {note_imp05: 'home', note_op08: 'op08', note_op07: 'fftir', note_op05: 'ophome', note_op06: 'pilates', note_imp06: 'gym', note_imp07: 'gym', note_br01: 'br', note_tb01: 'tb'};
+function absorbPracticeNote(n){
+  const k = PRACTICE_NOTES[n.id]; if (!k) return false;
+  const ab = (S.settings.planAbout = S.settings.planAbout || {});
+  const txt = `## ${n.title}\n${n.body || ''}`;
+  if (!(ab[k] || '').includes(n.title)) ab[k] = (ab[k] ? ab[k] + '\n\n' : '') + txt;
+  return true;
+}
+function migratePracticeNotes(){
+  let moved = 0;
+  for (const id of Object.keys(PRACTICE_NOTES)) if (S.notes[id]){ absorbPracticeNote(S.notes[id]); delete S.notes[id]; moved++; }
+  if (moved){ saveSettings(); writeCache(); }
+  return moved;
+}
+const planById = id => PLANS.find(p => p.id === id);
+const drillById = id => drills().find(d => d.id === id);
+function stepInfo(st){
+  const d = st.drill ? drillById(st.drill) : null;
+  const count = d ? (d.dry ? d.shots : 0) : (st.count || 0);
+  return {d, name: st.t || d?.name || 'Step', desc: d ? d.desc : '', count, unit: d ? (d.unit || 'dry shots') : (st.unit || 'times'), timer: d?.timer || st.timer, live: d && !d.dry};
+}
+function planDone(s){ const p = planById(s.plan); return p ? p.steps.filter((_, i) => s.planDone?.[i]).length : 0; }
+function renderPlans(){
+  const done = id => allSessions().filter(s => s.plan === id);
+  return Object.keys(PG).map(g => { const ps = PLANS.filter(p => p.g === g); return `<p class="eyebrow" style="margin-top:14px">${PG[g]}</p><div class="pcards">${ps.map(p => { const n = done(p.id);
+    return `<button class="pcard2 g-${g}" data-plan="${p.id}"><span class="pk">${esc(p.where)} · ${p.min} min · ${p.steps.length} steps</span><span class="pt">${esc(p.name)}</span><span class="pd">${esc(p.trains)}</span>${n.length ? `<span class="pdn">Done ${n.length}× · last ${esc(shortDate(new Date(n[0].date + 'T12:00').getTime()))}</span>` : ''}</button>`; }).join('')}</div>`; }).join('');
+}
+function renderPlan(app){
+  const p = planById(S.curPlan); if (!p){ S.view = 'train'; return renderTrain(app); }
+  const about = (S.settings.planAbout || {})[p.about];
+  app.innerHTML = `<div class="wrap reader">
+    <header class="top"><button class="iconbtn" data-go="train" aria-label="Back">${ICON.back}</button><span class="grow"></span><button class="btn primary" data-planstart="${p.id}">Start training</button></header>
+    <div class="kicker">${esc(PG[p.g])} · ${esc(p.where)} · ${p.min} min</div>
+    <h2 class="atitle">${esc(p.name)}</h2>
+    <p class="lead">${esc(p.trains)}.</p>
+    <ol class="plansteps">${p.steps.map((st, i) => { const x = stepInfo(st); return `<li><span class="sn2">${i + 1}</span><div><b>${esc(x.name)}</b><span>${esc(st.d || x.desc)}</span>
+      ${x.d && x.desc && x.desc !== st.d ? `<details><summary>How to do it</summary><p>${esc(x.desc)}</p>${x.d.goal ? `<p class="hint">Goal: ${esc(x.d.goal)}</p>` : ''}</details>` : ''}
+      ${st.drill && !x.d ? '<span class="hint">Import your drills file to see the full instructions.</span>' : ''}</div></li>`; }).join('')}</ol>
+    <p class="hint">Source: ${esc(p.src)}</p>
+    ${about ? `<details class="aboutbox"><summary>Background from the article</summary><div class="abody">${articleHtml(about)}</div></details>` : ''}
+    <button class="btn primary drybig" style="width:100%;margin-top:16px" data-planstart="${p.id}">Start training</button>
+  </div>`;
+}
+function startPlan(id){
+  const p = planById(id); if (!p) return;
+  const s = {id: 'ses_' + uid(), type: 'practice', date: today(), title: p.name, location: '', notes: '', shots: [], plan: p.id, planDone: {}, planCount: {}, createdAt: Date.now(), updatedAt: Date.now(), pellet: equip().pellet || ''};
+  touch(s); S.cur = s.id; S.view = 'session'; ui.reset(); render(); window.scrollTo(0, 0);
+}
+function planCard(s){
+  const p = planById(s.plan); if (!p) return '';
+  const n = planDone(s), ro = !!s.example;
+  return `<div class="section"><div class="panel planrun">
+    <div class="row" style="justify-content:space-between"><p class="eyebrow" style="margin:0">Training · ${n} of ${p.steps.length} steps</p>${n === p.steps.length ? '<span class="chip ok"><span class="dot"></span>Done</span>' : ''}</div>
+    <div class="bar" style="margin:8px 0 12px"><i style="width:${n / p.steps.length * 100}%"></i></div>
+    ${p.steps.map((st, i) => { const x = stepInfo(st), on = !!s.planDone?.[i], c = s.planCount?.[i] || 0;
+      return `<div class="pstep ${on ? 'on' : ''}"><button class="pchk" data-pstep="${i}" aria-pressed="${on}" ${ro ? 'disabled' : ''} aria-label="Step ${i + 1} done"><span class="box">${on ? '✓' : i + 1}</span></button>
+        <div class="pbody"><b>${esc(x.name)}</b><span>${esc(st.d || x.desc)}</span>
+          ${x.d && x.desc && x.desc !== st.d ? `<details><summary>How</summary><p>${esc(x.desc)}</p></details>` : ''}
+          ${!ro && (x.count || st.cl || x.timer) ? `<div class="row" style="margin-top:6px">
+            ${x.count ? `<button class="btn" data-pcount="${i}">+1 ${esc(x.unit.replace(/s$/, ''))}</button><span class="mono">${c} / ${x.count}</span>` : ''}
+            ${x.timer ? `<button class="btn" data-tmstart="${x.timer.join('x')}">Timer</button>` : ''}
+            ${st.cl ? `<button class="btn" data-cl="${st.cl}">Open checklist</button>` : ''}</div>` : ''}
+          ${x.live ? '<span class="hint">Plot these shots on the target below, or scan it.</span>' : ''}</div></div>`; }).join('')}
+  </div></div>`;
+}
+
 // ---------- notebook: technique notes and problems ----------
 const NOTE_CATS = [
   ['trigger', 'Trigger'], ['sights', 'Sights & aiming'], ['stability', 'Stability & hold'], ['position', 'Position & stance'],
@@ -1478,7 +1716,7 @@ function touchNote(n){ n.updatedAt = Date.now(); S.notes[n.id] = n; writeCache()
 function newNote(kind){
   const cat = NB.cat !== 'all' && NB.cat !== 'open' ? NB.cat : (kind === 'problem' ? 'trigger' : 'trigger');
   const n = {id: 'note_' + uid(), kind, cat, title: '', body: '', solution: '', status: 'open', createdAt: Date.now(), updatedAt: Date.now()};
-  touchNote(n); S.curNote = n.id; S.view = 'note'; NB.confirmDel = false; render(); window.scrollTo(0, 0);
+  touchNote(n); S.curNote = n.id; S.view = 'note'; S.noteEdit = true; NB.confirmDel = false; render(); window.scrollTo(0, 0);
   setTimeout(() => $('#n_title')?.focus(), 50);
 }
 function shortDate(t){ return t ? new Date(t).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : ''; }
@@ -1495,12 +1733,15 @@ function renderNotes(app){
   const all = allNotes(), q = NB.q;
   let list = all.filter(n => noteMatches(n, q));
   if (NB.cat === 'open') list = list.filter(n => n.kind === 'problem' && n.status !== 'solved');
+  else if (NB.cat === 'unread') list = list.filter(n => n.kind !== 'problem' && !isRead(n));
+  else if (NB.cat === 'saved') list = list.filter(n => stars()[n.id]);
   else if (NB.cat !== 'all') list = list.filter(n => n.cat === NB.cat);
   const count = k => all.filter(n => n.cat === k).length + (k === 'maintenance' ? MANUAL.length : 0), nOpen = openProblems().length;
   const showManual = NB.cat === 'maintenance' || (q && NB.cat === 'all');
   const man = showManual ? MANUAL.filter(m => noteMatches(m, q)) : [];
-  const chips = [['all', 'All', all.length], ['open', 'Open problems', nOpen], ...NOTE_CATS.map(([k, l]) => [k, l, count(k)])];
-  const rows = list.map(n => {
+  const nSaved = all.filter(n => stars()[n.id]).length, nUnread = all.filter(n => n.kind !== 'problem' && !isRead(n)).length;
+  const chips = [['all', 'All', all.length], ['unread', 'Unread', nUnread], ['saved', '★ Saved', nSaved], ['open', 'Open problems', nOpen], ...NOTE_CATS.map(([k, l]) => [k, l, count(k)]).filter(c => c[2] || c[0] === NB.cat)];
+  const rows0 = list.map(n => {
     const prob = n.kind === 'problem', solved = prob && n.status === 'solved';
     const tag = prob ? (solved ? '<span class="tag nt ok" title="Solved problem">✓</span>' : '<span class="tag nt open" title="Open problem">!</span>') : '<span class="tag nt" title="Technique note">N</span>';
     const main = q ? hitSnippet(prob ? (n.body + ' ' + n.solution) : n.body, q, 110) : snippet(n.body, 110);
@@ -1510,12 +1751,13 @@ function renderNotes(app){
         ${main ? `<div class="sn">${esc(main)}</div>` : ''}
         ${solved && n.solution && !q ? `<div class="sn sol"><b>Solution:</b> ${esc(snippet(n.solution, 110))}</div>` : ''}</span></button>`;
   }).join('');
+  const rows = list.map(n => noteCard(n, q)).join('');
   let listHtml = '';
   if (man.length && NB.cat === 'maintenance' && !q){
     listHtml = `<div class="list">${MANUAL_GROUPS.map(g => `<div class="month">Manual · ${esc(g)}</div>` + man.filter(m => m.g === g).map(m => manualRow(m, q)).join('')).join('')}
-      <div class="month">My maintenance notes</div>${rows || '<div class="empty" style="padding:14px">No notes yet. Tap <b>New note</b> to add your own, such as cleaning dates or settings.</div>'}</div>`;
+      </div><p class="eyebrow" style="margin-top:16px">My maintenance notes</p>${rows ? `<div class="ncards">${rows}</div>` : '<div class="empty" style="padding:14px">No notes yet. Tap <b>New note</b> to add your own, such as cleaning dates or settings.</div>'}`;
   } else if (man.length || list.length){
-    listHtml = `<div class="list">${list.length && man.length ? '<div class="month">My notes</div>' : ''}${rows}${man.length ? `<div class="month">From the Steyr evo 10 manual</div>${man.map(m => manualRow(m, q)).join('')}` : ''}</div>`;
+    listHtml = `${rows ? `<div class="ncards">${rows}</div>` : ''}${man.length ? `<p class="eyebrow" style="margin-top:16px">From the Steyr evo 10 manual</p><div class="list">${man.map(m => manualRow(m, q)).join('')}</div>` : ''}`;
   }
   let empty = '';
   if (!all.length && !showManual) empty = `<div class="empty prose" style="text-align:left;margin:0 auto">
@@ -1526,6 +1768,9 @@ function renderNotes(app){
   else if (!listHtml) empty = `<div class="empty">${q ? `Nothing matches “${esc(q)}”.` : NB.cat === 'open' ? 'No open problems. Nice work.' : `No notes in ${esc(catName(NB.cat))} yet.`}</div>`;
   app.innerHTML = `<div class="wrap">
     <header class="top"><h1>Notebook<small>Technique, problems and maintenance</small></h1>${storageChip()}</header>
+    ${(() => { const t = todaysRead(); if (!t || q || NB.cat !== 'all') return ''; const rd = all.filter(n => n.kind !== 'problem' && isRead(n)).length, tot = all.filter(n => n.kind !== 'problem').length;
+      return `<button class="hero ${catCls(t.cat)}" data-note="${t.id}"><span class="hk">Today’s read · ${esc(catName(t.cat))} · ${readMin(t)} min</span><span class="ht">${esc(t.title)}</span><span class="hp">${esc(snippet(String(t.body).replace(/^[A-ZΑ-Ω ,&–-]{3,}$/gm, ''), 170))}</span><span class="hgo">${isRead(t) ? 'Read it again' : 'Start reading'} →</span></button>
+      <div class="readprog"><span>You’ve read <b>${rd}</b> of ${tot} notes</span><div class="bar"><i style="width:${tot ? rd / tot * 100 : 0}%"></i></div></div>`; })()}
     <div class="newrow">
       <button class="newbtn" data-act="newnote"><b>New note</b><span>Technique or maintenance</span></button>
       <button class="newbtn c" data-act="newproblem"><b>New problem</b><span>A mistake and its solution</span></button>
@@ -1546,10 +1791,11 @@ function refreshNoteList(){
 }
 function renderNote(app){
   const n = S.notes[S.curNote]; if (!n){ S.view = 'notes'; return renderNotes(app); }
+  if (!S.noteEdit) return renderNoteRead(app, n);
   const prob = n.kind === 'problem', solved = n.status === 'solved';
   app.innerHTML = `<div class="wrap">
     <header class="top"><button class="iconbtn" data-act="noteback" aria-label="Back to notebook">${ICON.back}</button>
-      <div class="grow" style="min-width:0"><span class="chip">${prob ? (solved ? 'Solved problem' : 'Open problem') : 'Technique note'}</span></div>${storageChip()}</header>
+      <div class="grow" style="min-width:0"><span class="chip">${prob ? (solved ? 'Solved problem' : 'Open problem') : 'Technique note'}</span></div><button class="btn primary" data-act="noteread">Done</button></header>
     <textarea class="titlein ta" id="n_title" data-nfield="title" rows="1" placeholder="${prob ? 'Problem, e.g. Shots pulled low-left' : 'Title, e.g. Trigger pre-travel'}" aria-label="Title">${esc(n.title)}</textarea>
     <div class="meta" style="margin-top:10px">
       <label class="f">Category<select id="n_cat" data-nfield="cat">${NOTE_CATS.map(([k, l]) => `<option value="${k}" ${n.cat === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
@@ -1567,6 +1813,96 @@ function renderNote(app){
     <p class="hint" style="margin-top:14px">Written ${esc(shortDate(n.createdAt))}${n.updatedAt - n.createdAt > 6e4 ? ` · changed ${esc(shortDate(n.updatedAt))}` : ''}. Saved automatically.</p>
     <div class="section"><button class="btn danger" data-act="delnote">${ICON.del}Delete ${prob ? 'problem' : 'note'}</button><div id="nDelConfirm"></div></div>
   </div>`;
+}
+
+// ---------- reading: notes as articles ----------
+const reads = () => (S.settings.reads = S.settings.reads || {});
+const stars = () => (S.settings.stars = S.settings.stars || {});
+const readMin = n => Math.max(1, Math.round(String([n.body, n.solution].join(' ')).split(/\s+/).filter(Boolean).length / 200));
+const isRead = n => !!reads()[n.id];
+const catCls = k => 'cc-' + (NOTE_CATS.some(c => c[0] === k) ? k : 'other');
+const linkify = t => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(https?:\/\/[^\s)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+const isHead = l => l.length > 2 && l.length < 70 && /[A-ZΑ-Ω]/.test(l) && !/[a-zα-ωά-ώ]/.test(l);
+// Turn a note's plain text into a readable article: headings, lists, steps, quotes, takeaways.
+function articleHtml(text){
+  let lines = String(text || '').replace(/\r/g, '').split('\n').map(x => x.trim()).filter(x => !/^table of contents$/i.test(x));
+  // Plain notes written one item per line: short labels become headings, runs of short lines become lists.
+  const isLabel = (l, nx) => !!nx && (/^[^.!?]{2,40}:$/.test(l) || (l.split(/\s+/).length <= 4 && l.length < 32 && !/[\d.,!?;]/.test(l) && !/^[-•*>#]/.test(l) && nx.length > l.length));
+  const shortItem = l => l && l.length < 110 && !/[.!?:]$/.test(l) && !/^[-•*>#]|^\d{1,2}[.)]|^source:/i.test(l) && !isHead(l);
+  lines = lines.map((l, i) => {
+    const nx = lines.slice(i + 1).find(Boolean);
+    if (isLabel(l, nx) && !isHead(l) && lines.length > 4) return '## ' + l.replace(/:$/, '');
+    return l;
+  });
+  lines = lines.map((l, i) => { if (!shortItem(l)) return l; let a = i, b = i; while (a > 0 && shortItem(lines[a - 1])) a--; while (b < lines.length - 1 && shortItem(lines[b + 1])) b++; return b - a >= 1 ? '- ' + l : l; });
+  let h = '', list = null, lead = true, box = false;
+  const close = () => { if (list){ h += list.tag === 'ol' ? `<ol class="steps">${list.items.join('')}</ol>` : `<ul class="dots">${list.items.join('')}</ul>`; list = null; } };
+  const item = (tag, html) => { if (!list || list.tag !== tag){ close(); list = {tag, items: []}; } list.items.push(`<li>${html}</li>`); };
+  for (let raw of lines){
+    const l = raw;
+    if (!l){ close(); continue; }
+    if (/^source:/i.test(l)){ close(); const u = (l.match(/https?:\/\/\S+/) || [])[0]; h += u ? `<a class="srcpill" href="${esc(u)}" target="_blank" rel="noopener">Read the full article ↗</a>` : `<p class="hint">${linkify(l)}</p>`; continue; }
+    const m = l.match(/^## (.+)/);
+    if (m || isHead(l)){ close(); if (box){ h += '</div>'; box = false; } const t = m ? m[1] : l.charAt(0) + l.slice(1).toLowerCase();
+      if (/takeaway|lessons|key points|verdict|for a match/i.test(t)){ h += `<div class="keybox"><div class="keyh">${esc(t)}</div>`; box = true; } else h += `<h3>${esc(t)}</h3>`; lead = false; continue; }
+    let k;
+    if ((k = l.match(/^(\d{1,2})[.)]\s*(.+)/))){ const parts = k[2].split(/ [–-] |: /); item('ol', parts.length > 1 && parts[0].length < 45 ? `<b>${linkify(parts[0])}</b><span>${linkify(k[2].slice(parts[0].length).replace(/^\s*[–:-]\s*/, ''))}</span>` : `<span>${linkify(k[2])}</span>`); continue; }
+    if ((k = l.match(/^[-•*]\s+(.+)/))){ item('ul', linkify(k[1])); continue; }
+    close();
+    if (/^>/.test(l)){ h += `<blockquote>${linkify(l.replace(/^>\s*/, ''))}</blockquote>`; continue; }
+    if (/^(tip|note|in your app)\b/i.test(l)){ h += `<p class="mtip">${linkify(l)}</p>`; continue; }
+    h += `<p class="${lead ? 'lead' : ''}">${linkify(l)}</p>`; lead = false;
+  }
+  close(); if (box) h += '</div>';
+  return h;
+}
+// The note to read today: same pick all day, preferring unread notes with something to read.
+function todaysRead(){
+  let pool = allNotes().filter(n => n.kind !== 'problem' && (n.body || '').length > 600);
+  if (!pool.length) pool = allNotes().filter(n => n.kind !== 'problem' && (n.body || '').length > 150);
+  if (!pool.length) return null;
+  const unread = pool.filter(n => !isRead(n)), use = unread.length ? unread : pool;
+  const d = new Date(), seed = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
+  return use.slice().sort((a, b) => a.id.localeCompare(b.id))[seed % use.length];
+}
+function noteCard(n, q){
+  const prob = n.kind === 'problem', solved = prob && n.status === 'solved';
+  const main = q ? hitSnippet(prob ? (n.body + ' ' + n.solution) : n.body, q, 140) : snippet(String(n.body || '').replace(/^[A-ZΑ-Ω ,&–-]{3,}$/gm, ''), 140);
+  return `<button class="ncard ${catCls(n.cat)}" data-note="${n.id}">
+    <span class="nk">${esc(catName(n.cat))}${prob ? ` · <b class="${solved ? 'okc' : 'opc'}">${solved ? 'Solved' : 'Open problem'}</b>` : ` · ${readMin(n)} min read`}${prob && (n.hits || []).length ? ` · seen ${(n.hits || []).length}×` : ''}</span>
+    <span class="nt2">${esc(n.title || (prob ? 'Untitled problem' : 'Untitled note'))}</span>
+    ${main ? `<span class="np">${esc(main)}</span>` : ''}
+    ${solved && n.solution && !q ? `<span class="np sol"><b>Solution:</b> ${esc(snippet(n.solution, 110))}</span>` : ''}
+    <span class="nmeta">${!prob && !isRead(n) ? '<i class="udot"></i>New' : !prob ? 'Read' : ''}${stars()[n.id] ? '<span class="starred">★ Saved</span>' : ''}</span>
+  </button>`;
+}
+function renderNoteRead(app, n){
+  const prob = n.kind === 'problem', solved = n.status === 'solved';
+  const src = (String(n.body).match(/^source:.*?(olympic pistol|brummell|trainingsbuddy|magness)/im) || [])[1];
+  const next = allNotes().filter(x => x.id !== n.id && x.kind !== 'problem' && (x.body || '').length > 120 && !isRead(x));
+  const up = [...next.filter(x => x.cat === n.cat), ...next.filter(x => x.cat !== n.cat)].slice(0, 2);
+  app.innerHTML = `<div class="wrap reader">
+    <header class="top"><button class="iconbtn" data-act="noteback" aria-label="Back to notebook">${ICON.back}</button><span class="grow"></span>
+      <button class="iconbtn ${stars()[n.id] ? 'on' : ''}" data-star="${n.id}" aria-pressed="${!!stars()[n.id]}" aria-label="Save">${stars()[n.id] ? '★' : '☆'}</button>
+      <button class="btn" data-act="noteedit">Edit</button></header>
+    <article class="art ${catCls(n.cat)}">
+      <div class="kicker">${esc(catName(n.cat))}${prob ? '' : ` · ${readMin(n)} min read`}${src ? ` · ${esc(src.replace(/\b\w/g, c => c.toUpperCase()))}` : ''}</div>
+      <h2 class="atitle">${esc(n.title || 'Untitled')}</h2>
+      ${prob ? `<div class="pstate ${solved ? 'ok' : ''}">${solved ? `Solved${n.solvedAt ? ' on ' + esc(shortDate(n.solvedAt)) : ''}` : 'Still a problem'}${(n.hits || []).length ? ` · seen in ${(n.hits || []).length} session${(n.hits || []).length > 1 ? 's' : ''}` : ''}</div>
+        <div class="pcard"><div class="keyh">What happens</div>${articleHtml(n.body) || '<p class="hint">Not described yet.</p>'}</div>
+        <div class="pcard sol"><div class="keyh">Solution</div>${n.solution ? articleHtml(n.solution) : '<p class="hint">No solution yet. Tap Edit to add what you try.</p>'}</div>
+        <div class="section"><p class="eyebrow">History</p><div class="prose">${problemHistory(n)}</div></div>`
+      : `<div class="abody">${articleHtml(n.body) || '<p class="hint">This note is empty. Tap Edit to write it.</p>'}</div>`}
+      ${n.ref && MANUAL.find(m => m.id === n.ref) ? `<button class="btn" data-manual="${n.ref}">${ICON.book}Manual: ${esc(MANUAL.find(m => m.id === n.ref).t)}</button>` : ''}
+    </article>
+    <div id="readEnd" class="readend">${isRead(n) ? `✓ Read ${esc(shortDate(reads()[n.id]))}` : 'Reach the end to mark it read'}</div>
+    ${up.length ? `<div class="section"><p class="eyebrow">Up next</p><div class="ncards">${up.map(x => noteCard(x)).join('')}</div></div>` : ''}
+  </div>`;
+  const end = $('#readEnd');
+  if (end && !prob && !isRead(n) && 'IntersectionObserver' in window){
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && S.curNote === n.id && !isRead(n)){ reads()[n.id] = Date.now(); saveSettings(); end.textContent = '✓ Finished. Nice.'; end.classList.add('done'); io.disconnect(); } }, {threshold: 1});
+    setTimeout(() => io.observe(end), 600);
+  }
 }
 
 // ---------- Steyr evo 10 operator's manual (2026 edition), built into the notebook ----------
@@ -1700,7 +2036,12 @@ document.addEventListener('click', ev => {
   if (t.dataset.filter){ S.filter = t.dataset.filter; render(); return; }
   if (t.dataset.shot){ ui.sel = ui.sel === t.dataset.shot ? null : t.dataset.shot; if (ui.tv){ ui.tv.sel = ui.sel; ui.tv.render(); } refreshShots(); return; }
   if (t.dataset.nudge){ const [dx, dy] = t.dataset.nudge.split(',').map(Number); ui.tv?.nudge(dx, dy); return; }
-  if (t.dataset.note){ S.curNote = t.dataset.note; S.view = 'note'; NB.confirmDel = false; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.note){ S.curNote = t.dataset.note; S.view = 'note'; S.noteEdit = false; NB.confirmDel = false; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.star){ const st = stars(); if (st[t.dataset.star]) delete st[t.dataset.star]; else st[t.dataset.star] = Date.now(); saveSettings(); const y = window.scrollY; render(); window.scrollTo(0, y); toast(st[t.dataset.star] ? 'Saved to ★ Saved' : 'Removed from saved'); return; }
+  if (t.dataset.plan){ S.curPlan = t.dataset.plan; S.view = 'plan'; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.planstart) return startPlan(t.dataset.planstart);
+  if (t.dataset.pstep !== undefined){ const s = curSession(), i = t.dataset.pstep; s.planDone = s.planDone || {}; s.planDone[i] = !s.planDone[i]; touch(s); const y = window.scrollY; renderSession($('#app')); window.scrollTo(0, y); if (planDone(s) === planById(s.plan).steps.length){ beep(880, 300, 2); toast('Training complete'); } return; }
+  if (t.dataset.pcount !== undefined){ const s = curSession(), i = t.dataset.pcount, x = stepInfo(planById(s.plan).steps[i]); s.planCount = s.planCount || {}; s.planCount[i] = (s.planCount[i] || 0) + 1; if (s.planCount[i] >= x.count){ s.planDone = s.planDone || {}; s.planDone[i] = true; } touch(s); const y = window.scrollY; renderSession($('#app')); window.scrollTo(0, y); return; }
   if (t.dataset.manual){ S.curManual = t.dataset.manual; S.view = 'manual'; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.ncat){ NB.cat = t.dataset.ncat; render(); return; }
   if (t.dataset.nstatus){ const n = S.notes[S.curNote]; n.status = t.dataset.nstatus; n.solvedAt = n.status === 'solved' ? Date.now() : null; touchNote(n); render(); toast(n.status === 'solved' ? 'Marked as solved' : 'Marked as still a problem'); return; }
@@ -1746,9 +2087,11 @@ document.addEventListener('click', ev => {
   if (a === 'simstopyes'){ SIM = null; saveSim(); keepAwake(false); clearTimeout(tickT); S.view = 'train'; render(); return; }
   if (a === 'tqadd'){ S.settings.tasks = [...tasks(), {id: 't' + uid(), q: ''}]; saveSettings(); render(); setTimeout(() => { const ins = document.querySelectorAll('[data-tq]'); ins[ins.length - 1]?.focus(); }, 30); return; }
   if (a === 'clearrate'){ const s = curSession(); delete s.ratings; touch(s); renderSession($('#app')); return; }
-  if (a === 'newprobhere'){ const s = curSession(); const n = {id: 'note_' + uid(), kind: 'problem', cat: 'trigger', title: '', body: '', solution: '', status: 'open', hits: [s.id], createdAt: Date.now(), updatedAt: Date.now()}; touchNote(n); S.curNote = n.id; S.view = 'note'; render(); window.scrollTo(0, 0); setTimeout(() => $('#n_title')?.focus(), 50); return; }
+  if (a === 'newprobhere'){ const s = curSession(); const n = {id: 'note_' + uid(), kind: 'problem', cat: 'trigger', title: '', body: '', solution: '', status: 'open', hits: [s.id], createdAt: Date.now(), updatedAt: Date.now()}; touchNote(n); S.curNote = n.id; S.view = 'note'; S.noteEdit = true; render(); window.scrollTo(0, 0); setTimeout(() => $('#n_title')?.focus(), 50); return; }
+  if (a === 'noteedit'){ S.noteEdit = true; render(); window.scrollTo(0, 0); return; }
+  if (a === 'noteread'){ S.noteEdit = false; render(); window.scrollTo(0, 0); return; }
   if (a === 'newnote') return newNote('note');
-  if (a === 'manualnote'){ const m = MANUAL.find(x => x.id === t.dataset.ref); const n = {id: 'note_' + uid(), kind: 'note', cat: 'maintenance', ref: m.id, title: 'My notes: ' + m.t, body: '', solution: '', status: 'open', createdAt: Date.now(), updatedAt: Date.now()}; touchNote(n); S.curNote = n.id; S.view = 'note'; render(); window.scrollTo(0, 0); setTimeout(() => $('#n_body')?.focus(), 50); return; }
+  if (a === 'manualnote'){ const m = MANUAL.find(x => x.id === t.dataset.ref); const n = {id: 'note_' + uid(), kind: 'note', cat: 'maintenance', ref: m.id, title: 'My notes: ' + m.t, body: '', solution: '', status: 'open', createdAt: Date.now(), updatedAt: Date.now()}; touchNote(n); S.curNote = n.id; S.view = 'note'; S.noteEdit = true; render(); window.scrollTo(0, 0); setTimeout(() => $('#n_body')?.focus(), 50); return; }
   if (a === 'newproblem') return newNote('problem');
   if (a === 'showopen'){ NB.cat = 'open'; NB.q = ''; S.view = 'notes'; render(); window.scrollTo(0, 0); return; }
   if (a === 'noteback'){ const n = S.notes[S.curNote]; if (n && !n.title.trim() && !n.body.trim() && !(n.solution || '').trim()){ delete S.notes[n.id]; writeCache(); } S.view = 'notes'; render(); return; }
@@ -2041,6 +2384,7 @@ function importText(txt){
     }
     for (const x of (Array.isArray(j.notes) ? j.notes : [])){
       if (!x || typeof x.id !== 'string' || !x.id.startsWith('note_')) continue;
+      if (absorbPracticeNote(x)){ nn++; continue; }
       const loc = S.notes[x.id];
       if (!loc || (x.updatedAt || 0) > (loc.updatedAt || 0)){ S.notes[x.id] = JSON.parse(JSON.stringify(x)); nn++; }
     }
