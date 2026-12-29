@@ -203,6 +203,36 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .sumline.up{border-color:#2E9E5B}.sumline.down{border-color:var(--accent)}
 @keyframes fadeIn{from{opacity:0}}@keyframes slideUp{from{transform:translateY(40px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sumwrap,.sumcard{animation:none}}
+.streak{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-top:14px;box-shadow:var(--raise)}
+.streak .sn{grid-row:span 2;display:flex;flex-direction:column;align-items:center;min-width:64px}
+.streak .sn b{font-family:var(--f-display);font-size:40px;line-height:1}
+.streak.on .sn b{color:var(--accent)}
+.streak .sn span{font-size:11px;color:var(--muted);text-align:center;line-height:1.2}
+.streak .sw{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.streak .sw i{height:14px;border-radius:4px;background:var(--sunk);border:1px solid var(--line)}
+.streak .sw i.on{background:var(--accent);border-color:var(--accent)}
+.streak .sw i.now{outline:2px solid var(--ink);outline-offset:1px}
+.streak .sx{font-size:13px}
+.pbs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:600px){.pbs{grid-template-columns:repeat(4,1fr)}}
+.pb{position:relative;text-align:left;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,#E2B33C 14%,var(--surface)),var(--surface) 60%);border-radius:var(--r);padding:10px 12px 10px;display:flex;flex-direction:column;gap:1px;box-shadow:var(--raise)}
+.pb .medal{position:absolute;top:8px;right:8px}
+.pb .pl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pb b{font-family:var(--f-display);font-size:30px;line-height:1.05}
+.pb .ps{font-size:11.5px;color:var(--muted)}
+.msnext{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.msnext .bar{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden;margin-top:4px}
+.msnext .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.msgrid{display:flex;flex-wrap:wrap;gap:6px}
+.ms{font-size:12px;padding:4px 9px;border-radius:99px;border:1px dashed var(--line);color:var(--muted)}
+.ms.done{border-style:solid;border-color:#C9A13A;color:var(--ink);background:color-mix(in srgb,#E2B33C 16%,transparent)}
+.sumpb{display:flex;gap:8px;align-items:center;background:color-mix(in srgb,#E2B33C 18%,transparent);border:1px solid #C9A13A;border-radius:10px;padding:8px 10px;margin:-6px 0 14px;font-size:14px;animation:pbPop .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pbPop{from{transform:scale(.85);opacity:0}}
+.celebrate{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:40;display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-weight:600;animation:celIn .5s cubic-bezier(.2,1.4,.4,1) both;max-width:92vw}
+.celebrate small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;font-weight:500}
+.celebrate.out{opacity:0;transform:translate(-50%,-20px);transition:all .4s ease}
+@keyframes celIn{from{transform:translate(-50%,-30px) scale(.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.celebrate,.sumpb{animation:none}}
 .modal{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px)}
 .modal .wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:40px auto 12px}
@@ -709,7 +739,7 @@ function backupDue(){
 }
 function agoText(t){ const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; }
 function readCache(){ try { const j = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); S.cacheUid = j.uid || null; S.notes = j.notes || {}; S.settings = j.settings || {}; return j.sessions || {}; } catch (e){ return {}; } }
-function writeCache(){ try { localStorage.setItem(LS_KEY, JSON.stringify({sessions: S.sessions, notes: S.notes, settings: S.settings, uid: S.cacheUid || null})); } catch (e){} }
+function writeCache(){ if (!S.loaded) return; try { localStorage.setItem(LS_KEY, JSON.stringify({sessions: S.sessions, notes: S.notes, settings: S.settings, uid: S.cacheUid || null})); } catch (e){} }
 
 // ---------- Google account sync (Firebase sign-in + Firestore) ----------
 // The firebaseConfig object from the Firebase console goes here.
@@ -737,7 +767,7 @@ function removeSession(id){
   if (cloud.user){ const u = cloud.user.uid; (chains[id] || Promise.resolve()).then(() => cloud.fb.deleteDoc(cloud.fb.doc(cloud.db, 'users', u, 'sessions', id))).catch(() => toast('Could not delete from your Google account.')); }
 }
 async function initStorage(){
-  S.sessions = readCache();
+  S.sessions = readCache(); S.loaded = true;
   migratePracticeNotes();
   S.storage = 'local'; render();
   if (!FIREBASE_CONFIG) return;
@@ -1011,6 +1041,96 @@ function render(){
 }
 function allSessions(){ return Object.values(S.sessions).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0)); }
 
+// ---------- Personal bests, weekly streak, milestones ----------
+const realSessions = () => allSessions().filter(s => !s.example);
+function weekKey(dateStr){ const d = new Date((dateStr || '') + 'T12:00'); if (isNaN(d)) return null; const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day); return d.toISOString().slice(0, 10); }
+function weekStreak(){
+  const weeks = new Set(realSessions().map(s => weekKey(s.date)).filter(Boolean));
+  const thisW = weekKey(new Date().toISOString().slice(0, 10));
+  const step = (k, n) => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() + 7 * n); return d.toISOString().slice(0, 10); };
+  let cur = 0, k = weeks.has(thisW) ? thisW : step(thisW, -1);
+  while (weeks.has(k)){ cur++; k = step(k, -1); }
+  let best = 0, run = 0; const sorted = [...weeks].sort();
+  sorted.forEach((w, i) => { run = i && step(sorted[i - 1], 1) === w ? run + 1 : 1; best = Math.max(best, run); });
+  const last = Array.from({length: 12}, (_, i) => { const w = step(thisW, i - 11); return {w, on: weeks.has(w), now: w === thisW}; });
+  return {cur, best, thisWeek: weeks.has(thisW), last};
+}
+function sessionShotCount(s){
+  if (s.type === 'competition') return isNaN(parseFloat(s.comp?.finalScore)) ? s.shots.length : (+s.comp.format || 60);
+  return s.shots.length || (s.sim?.series?.length || 0) * 10;
+}
+function personalBests(){
+  const ses = realSessions(), pb = {};
+  const put = (k, v, s, extra) => { if (v == null || isNaN(v)) return; const lower = k === 'group'; if (!pb[k] || (lower ? v < pb[k].v : v > pb[k].v) || (v === pb[k].v && (s.date || '') < (pb[k].s.date || ''))) pb[k] = {v, s, ...extra}; };
+  for (const s of ses){
+    if (s.type === 'competition'){
+      const f = parseFloat(s.comp?.finalScore);
+      if (!isNaN(f) && +s.comp.format === 60) put('match', f, s);
+      (s.comp?.series || []).forEach(v => { const n = parseFloat(v); if (!isNaN(n) && n <= 100) put('series', n, s, {where: 'match'}); });
+    }
+    if (s.shots.length >= 10){ const b = bestRun(s.shots, 10); if (b) put('series', b.total, s, {where: 'practice'}); }
+    if (s.type === 'practice' && s.shots.length >= 20){ const st = groupStats(s.shots); put('avg', Math.round(st.avg * 100) / 100, s); }
+    if (s.shots.length >= 10){ const st = groupStats(s.shots); if (st.mr != null) put('group', Math.round(st.mr * 10) / 10, s); }
+  }
+  return pb;
+}
+const PB_INFO = {match: ['Best match', v => String(v), '60 shots'], series: ['Best series', v => String(v), '10 shots'], avg: ['Best practice', v => fmt2(v), 'points a shot, 20+ shots'], group: ['Tightest group', v => fmt1(v) + ' mm', 'mean radius, 10+ shots']};
+function totals(){
+  const ses = realSessions();
+  return {sessions: ses.length, shots: ses.reduce((a, s) => a + sessionShotCount(s), 0), reads: Object.keys(S.settings.reads || {}).length,
+    tens: ses.reduce((a, s) => a + s.shots.filter(z => scoreShot(z).x).length, 0),
+    bestMatch: Math.max(0, ...ses.filter(s => s.type === 'competition' && +s.comp?.format === 60).map(s => parseFloat(s.comp.finalScore) || 0))};
+}
+function milestones(){
+  const t = totals(), w = weekStreak(), list = [];
+  const add = (id, group, label, have, need) => list.push({id, group, label, have, need, done: have >= need});
+  [1, 10, 25, 50, 100, 200, 365].forEach(n => add('ses' + n, 'Sessions', n === 1 ? 'First session' : `${n} sessions`, t.sessions, n));
+  [1000, 5000, 10000, 25000, 50000].forEach(n => add('sh' + n, 'Shots', `${n.toLocaleString('en')} shots`, t.shots, n));
+  [520, 540, 550, 560, 570, 580].forEach(n => add('m' + n, 'Matches', `First ${n}+ match`, t.bestMatch, n));
+  [4, 8, 12, 26, 52].forEach(n => add('wk' + n, 'Streak', `${n} weeks in a row`, w.best, n));
+  [1, 50, 100, 500].forEach(n => add('x' + n, 'Inner tens', n === 1 ? 'First inner ten' : `${n} inner tens`, t.tens, n));
+  [10, 25, 50].forEach(n => add('rd' + n, 'Reading', `${n} notes read`, t.reads, n));
+  return list;
+}
+// Show a celebration once for each milestone reached after this feature arrived.
+function checkMilestones(){
+  if (!S.loaded) return [];
+  const done = milestones().filter(m => m.done).map(m => m.id);
+  if (!S.settings.msSeen){ S.settings.msSeen = done; saveSettings(); return []; }
+  const fresh = done.filter(id => !S.settings.msSeen.includes(id));
+  if (fresh.length){ S.settings.msSeen = S.settings.msSeen.concat(fresh); saveSettings(); }
+  return milestones().filter(m => fresh.includes(m.id));
+}
+function streakStrip(){
+  const w = weekStreak(); if (!realSessions().length) return '';
+  return `<div class="streak ${w.cur ? 'on' : ''}">
+    <div class="sn"><b>${w.cur}</b><span>week${w.cur === 1 ? '' : 's'} in a row</span></div>
+    <div class="sw" aria-label="Last 12 weeks">${w.last.map(x => `<i class="${x.on ? 'on' : ''}${x.now ? ' now' : ''}" title="Week of ${x.w}"></i>`).join('')}</div>
+    <div class="sx">${w.thisWeek ? 'This week done ✓' : w.cur ? 'Shoot this week to keep it going' : 'Start a new streak this week'}${w.best > 1 ? `<br><span class="muted">Best: ${w.best} weeks</span>` : ''}</div>
+  </div>`;
+}
+function pbBadges(compact){
+  const pb = personalBests(), ks = Object.keys(PB_INFO).filter(k => pb[k]); if (!ks.length) return '';
+  return `<div class="pbs${compact ? ' compact' : ''}">${ks.map(k => { const [l, f, sub] = PB_INFO[k], p = pb[k];
+    return `<button class="pb" data-open="${p.s.id}"><span class="medal" aria-hidden="true">${MEDAL}</span><span class="pl">${l}</span><b>${f(p.v)}</b><span class="ps">${(() => { const d = p.s.date ? new Date(p.s.date + 'T12:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : ''; return esc(compact ? d : sub + ' · ' + d); })()}</span></button>`; }).join('')}</div>`;
+}
+const MEDAL = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 2h4l1 5-3 2zM17 2h-4l-1 5 3 2z" fill="var(--accent)" opacity=".75"/><circle cx="12" cy="15" r="6.5" fill="#E2B33C" stroke="#9C7414" stroke-width="1"/><circle cx="12" cy="15" r="3.6" fill="none" stroke="#9C7414" stroke-width=".9"/></svg>';
+function milestoneSection(){
+  const ms = milestones(), groups = [...new Set(ms.map(m => m.group))];
+  const next = groups.map(g => ms.find(m => m.group === g && !m.done)).filter(Boolean).sort((a, b) => b.have / b.need - a.have / a.need).slice(0, 3);
+  const got = ms.filter(m => m.done);
+  return `<div class="section"><p class="eyebrow">Milestones · ${got.length} of ${ms.length}</p><div class="panel">
+    ${next.length ? `<div class="msnext">${next.map(m => `<div><div class="row" style="justify-content:space-between"><span>${esc(m.label)}</span><span class="mono muted">${m.group === 'Matches' ? (m.have ? m.have : '—') : Math.min(m.have, m.need).toLocaleString('en') + ' / ' + m.need.toLocaleString('en')}</span></div><div class="bar"><i style="width:${m.group === 'Matches' ? Math.max(0, Math.min(100, (m.have - 500) / (m.need - 500) * 100)) : Math.min(100, m.have / m.need * 100)}%"></i></div></div>`).join('')}</div>` : ''}
+    <div class="msgrid">${ms.map(m => `<span class="ms ${m.done ? 'done' : ''}" title="${esc(m.group)}">${m.done ? '★' : '☆'} ${esc(m.label)}</span>`).join('')}</div>
+  </div></div>`;
+}
+function celebrate(list){
+  if (!list.length) return;
+  const top = {}; list.forEach(m => { top[m.group] = m; }); list = Object.values(top).slice(-3);
+  const el = document.createElement('div'); el.className = 'celebrate'; el.setAttribute('role', 'status');
+  el.innerHTML = `<span class="medal">${MEDAL}</span><span><small>Milestone</small>${list.map(m => esc(m.label)).join(' · ')}</span>`;
+  document.body.appendChild(el); setTimeout(() => el.classList.add('out'), 4200); setTimeout(() => el.remove(), 4700);
+}
 function renderHome(app){
   let list = allSessions();
   const mine = list.length > 0;
@@ -1044,6 +1164,8 @@ function renderHome(app){
       <button class="newbtn" data-new="practice"><b>New practice</b><span>Free shooting, any number of shots</span></button>
       <button class="newbtn c" data-new="competition"><b>New competition</b><span>Final score, series and notes</span></button>
     </div>
+    ${streakStrip()}
+    ${(() => { const b = pbBadges(true); return b ? `<div class="section"><p class="eyebrow">Personal bests</p>${b}</div>` : ''; })()}
     <div class="section"><p class="eyebrow">Last 30 days</p>
       <div class="kpis">
         <div class="kpi"><div class="l">Sessions</div><div class="v">${recent.length}</div></div>
@@ -1056,6 +1178,7 @@ function renderHome(app){
       <div class="list">${!mine && (S.storage === 'syncing' || S.storage === 'connecting') ? '<div class="empty">Loading your sessions…</div>' : (rows || '<div class="empty">No sessions of this type yet.</div>')}</div>
       ${mine ? '' : '<p class="hint">The example shows what a session looks like. It is not saved. Start a practice to record your own.</p>'}
     </div></div>`;
+  celebrate(checkMilestones());
 }
 
 // ---------- Session summary card ----------
@@ -1079,10 +1202,12 @@ function showSummary(s){
   const line = diff == null ? 'First practice with shots on record. This one sets the bar.' :
     tone === 'up' ? `About ${Math.round(diff)} points above your recent level over 60 shots.` :
     tone === 'down' ? `About ${Math.round(-diff)} points below your recent level. One session is one session.` : 'Right on your recent level.';
+  const pb = personalBests(), newPB = Object.keys(PB_INFO).filter(k => pb[k] && pb[k].s.id === s.id && (k !== 'avg' || s.shots.length >= 20));
   const el = document.createElement('div'); el.id = 'sumcard'; el.className = 'sumwrap';
   el.innerHTML = `<div class="sumcard" role="dialog" aria-modal="true" aria-labelledby="sumT">
     <p class="eyebrow">Session done · ${esc(s.date || '')}</p>
     <h2 id="sumT">${esc(s.title || 'Practice')}</h2>
+    ${newPB.length ? `<div class="sumpb">${MEDAL}<span>New personal best: ${newPB.map(k => `${PB_INFO[k][0].toLowerCase()} <b>${PB_INFO[k][1](pb[k].v)}</b>`).join(', ')}</span></div>` : ''}
     <div class="sumgrid">
       <div class="sumtgt" id="sumTgt"></div>
       <div class="sumbig"><div class="n">${st.total}</div><div class="l">${st.n} shots · ${fmt2(st.avg)} a shot</div>
@@ -2431,6 +2556,9 @@ function renderProgress(app){
   const hasData = pPts.length || cPts.length || ses.some(s => s.ratings && Object.keys(s.ratings).length);
   app.innerHTML = `<div class="wrap"><header class="top"><h1>Progress<small>Average points per shot</small></h1>${storageChip()}</header>
     ${goalCard()}
+    ${(() => { const b = pbBadges(false); return b ? `<div class="section"><p class="eyebrow">Personal bests</p>${b}</div>` : ''; })()}
+    ${realSessions().length ? `<div class="section"><p class="eyebrow">Weekly streak</p>${streakStrip()}</div>` : ''}
+    ${milestoneSection()}
     ${!hasData ? `<div class="panel empty">Your progress appears here once you have practices with at least 5 shots or competitions with a final score.</div>` : ''}
     ${pPts.length ? `<div class="section"><p class="eyebrow">Practice · average per shot</p><div class="panel">${lineChart([{pts: pPts, color: 'var(--ink)'}], {label: 'Practice average per shot over time', first: shortD(prac[0].date), last: shortD(prac[prac.length - 1].date)})}</div></div>` : ''}
     ${cPts.length ? `<div class="section"><p class="eyebrow">Competitions · final score per shot</p><div class="panel">${lineChart([{pts: cPts, color: 'var(--accent)', square: true}], {label: 'Competition score per shot over time', first: shortD(comps[0].date), last: shortD(comps[comps.length - 1].date)})}
