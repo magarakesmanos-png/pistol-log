@@ -233,6 +233,38 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .celebrate.out{opacity:0;transform:translate(-50%,-20px);transition:all .4s ease}
 @keyframes celIn{from{transform:translate(-50%,-30px) scale(.9);opacity:0}}
 @media (prefers-reduced-motion:reduce){.celebrate,.sumpb{animation:none}}
+.item.sheet{display:block;padding:12px 14px 12px;position:relative;background:linear-gradient(90deg,var(--accent) 0 3px,transparent 3px)}
+.sh-top{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center}
+.sh-total{text-align:right;font-variant-numeric:tabular-nums}
+.sh-total b{font-family:var(--f-display);font-size:30px;font-weight:700;line-height:1}
+.sh-total small{display:block;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.sh-ser{display:grid;grid-template-columns:repeat(6,1fr);margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--card) 35%,var(--surface))}
+.sh-ser span{display:flex;flex-direction:column;align-items:center;padding:4px 0 5px;font-family:var(--f-mono);font-size:17px;font-weight:500;border-left:1px solid var(--line)}
+.sh-ser span:first-child{border-left:0}
+.sh-ser small{font-size:9.5px;color:var(--muted);font-family:var(--f-body);letter-spacing:.06em}
+.sh-ser .hi{color:var(--good);font-weight:600}.sh-ser .lo{color:var(--accent)}
+.sh-foot{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.sh-foot .win{color:#9C7414;font-weight:700}
+.place{display:flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:2px solid var(--line);font-family:var(--f-display);line-height:1}
+.place b{font-size:17px}.place small{font-size:10px;color:var(--muted);font-family:var(--f-body)}
+.place.g{border-color:#C9A13A;background:color-mix(in srgb,#E2B33C 22%,transparent)}
+.place.s{border-color:#9AA3AE;background:color-mix(in srgb,#B8C0C8 25%,transparent)}
+.place.b{border-color:#B07040;background:color-mix(in srgb,#C98A5A 22%,transparent)}
+.pbtag{font-size:10px;font-weight:700;letter-spacing:.06em;background:#E2B33C;color:#3A2A00;border-radius:4px;padding:1px 5px;vertical-align:2px}
+.tl-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.tl-kpis div{display:flex;flex-direction:column}.tl-kpis b{font-family:var(--f-display);font-size:26px;line-height:1}.tl-kpis span{font-size:11.5px;color:var(--muted)}
+.tl-kpis .up{color:var(--good)}.tl-kpis .down{color:var(--accent)}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:61px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.tl-i{display:grid;grid-template-columns:48px 16px 1fr auto;gap:8px;align-items:center;width:100%;border:0;background:transparent;text-align:left;padding:7px 0}
+.tl-d{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);text-align:right}
+.tl-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--accent);background:var(--surface);position:relative;z-index:1;justify-self:center}
+.tl-dot.up{background:var(--accent)}
+.tl-i.tlpb .tl-dot{border-color:#C9A13A;background:#E2B33C;box-shadow:0 0 0 3px color-mix(in srgb,#E2B33C 30%,transparent)}
+.tl-b{min-width:0;display:flex;flex-direction:column;gap:4px}
+.tl-t{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-bar{height:5px;background:var(--sunk);border-radius:3px;overflow:hidden}.tl-bar i{display:block;height:100%;background:var(--ink);opacity:.55;border-radius:3px}
+.tl-s{text-align:right}.tl-s b{font-family:var(--f-display);font-size:22px;display:block;line-height:1}.tl-s small{font-size:11px;color:var(--muted);font-family:var(--f-mono)}
 .modal{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px)}
 .modal .wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:40px auto 12px}
@@ -1131,6 +1163,58 @@ function celebrate(list){
   el.innerHTML = `<span class="medal">${MEDAL}</span><span><small>Milestone</small>${list.map(m => esc(m.label)).join(' · ')}</span>`;
   document.body.appendChild(el); setTimeout(() => el.classList.add('out'), 4200); setTimeout(() => el.remove(), 4700);
 }
+// ---------- Scoresheet cards and season timeline ----------
+const ordinal = n => { n = +n; const t = n % 100; return n + (t >= 11 && t <= 13 ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'}[n % 10] || 'th')); };
+function compFacts(s){
+  const c = s.comp || {}, f = parseFloat(c.finalScore), w = parseFloat(c.winner), pl = parseInt(c.placement), fld = parseInt(c.field);
+  const ser = (c.series || []).map(v => parseFloat(v)).filter(v => !isNaN(v));
+  return {c, f: isNaN(f) ? null : f, gap: !isNaN(f) && !isNaN(w) && w > f ? f - w : null, won: !isNaN(f) && !isNaN(w) && f >= w, pl: isNaN(pl) ? null : pl, fld: isNaN(fld) ? null : fld, ser, max: (+c.format || 60) * 10};
+}
+function placeBadge(pl, fld){
+  if (!pl) return '';
+  const cls = pl === 1 ? 'g' : pl === 2 ? 's' : pl === 3 ? 'b' : '';
+  return `<span class="place ${cls}"><b>${ordinal(pl)}</b>${fld ? `<small>of ${fld}</small>` : ''}</span>`;
+}
+function compSheet(s, title, d){
+  const F = compFacts(s), pbm = personalBests().match, isPB = pbm && pbm.s.id === s.id;
+  const best = F.ser.length ? Math.max(...F.ser) : null, worst = F.ser.length ? Math.min(...F.ser) : null;
+  return `<button class="item sheet" data-open="${s.id}">
+    <div class="sh-top"><span style="min-width:0"><div class="t">${esc(title)}${isPB ? ' <span class="pbtag">PB</span>' : ''}</div><div class="m">${esc(d)}${s.comp?.venue ? ' · ' + esc(s.comp.venue) : ''}</div></span>
+      ${placeBadge(F.pl, F.fld)}
+      <span class="sh-total"><b>${F.f != null ? esc(String(F.f)) : '—'}</b><small>/ ${F.max}</small></span></div>
+    ${F.ser.length ? `<div class="sh-ser" style="grid-template-columns:repeat(${F.ser.length},1fr)">${F.ser.map((v, i) => `<span class="${v === best && best !== worst ? 'hi' : v === worst && best !== worst ? 'lo' : ''}"><small>${i + 1}</small>${v}</span>`).join('')}</div>` : ''}
+    ${F.gap != null || F.won || F.c.finalDecimal || F.c.innerTens ? `<div class="sh-foot">${F.won ? '<span class="win">Winner</span>' : F.gap != null ? `<span>${F.gap} to the winner</span>` : ''}${F.c.innerTens ? `<span>${esc(F.c.innerTens)} inner tens</span>` : ''}${F.c.finalDecimal ? `<span>Final ${esc(F.c.finalDecimal)}</span>` : ''}</div>` : ''}
+  </button>`;
+}
+function seasonOf(date){ const d = new Date((date || '') + 'T12:00'); if (isNaN(d)) return null; const y = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1; return `${y}–${String(y + 1).slice(2)}`; }
+function seasonTimeline(){
+  const comps = realSessions().filter(s => s.type === 'competition' && compFacts(s).f != null);
+  if (!comps.length) return '';
+  const seasons = [...new Set(comps.map(s => seasonOf(s.date)).filter(Boolean))].sort().reverse();
+  const cur = seasons.includes(S.season) ? S.season : seasons[0];
+  const list = comps.filter(s => seasonOf(s.date) === cur).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const per = list.map(s => compFacts(s).f / (+s.comp.format || 60) * 60);
+  const lo = Math.min(...per) - 4, hi = Math.max(...per) + 2, avg = per.reduce((a, b) => a + b, 0) / per.length;
+  const pbm = personalBests().match;
+  let runBest = -1;
+  const items = list.map((s, i) => {
+    const F = compFacts(s), v = per[i], sb = v > runBest; if (sb) runBest = v;
+    const dd = new Date(s.date + 'T12:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+    return `<li><button data-open="${s.id}" class="tl-i${pbm && pbm.s.id === s.id ? ' tlpb' : ''}">
+      <span class="tl-d">${esc(dd)}</span><span class="tl-dot${sb ? ' up' : ''}"></span>
+      <span class="tl-b"><span class="tl-t">${esc(s.comp.event || s.title || 'Competition')}</span>
+        <span class="tl-bar"><i style="width:${Math.max(4, (v - lo) / (hi - lo) * 100)}%"></i></span></span>
+      <span class="tl-s"><b>${esc(String(F.f))}</b>${F.pl ? `<small>${ordinal(F.pl)}${F.fld ? '/' + F.fld : ''}</small>` : ''}</span></button></li>`;
+  }).join('');
+  const first = per[0], last = per[per.length - 1];
+  return `<div class="section"><p class="eyebrow">Season</p>
+    <div class="filters" role="group" aria-label="Season">${seasons.map(x => `<button data-season="${x}" aria-pressed="${x === cur}">${x}</button>`).join('')}</div>
+    <div class="panel">
+      <div class="tl-kpis"><div><b>${list.length}</b><span>matches</span></div><div><b>${Math.round(Math.max(...per))}</b><span>best</span></div><div><b>${fmt1(avg)}</b><span>average</span></div>${list.length > 1 ? `<div><b class="${last >= first ? 'up' : 'down'}">${last >= first ? '+' : ''}${Math.round(last - first)}</b><span>first → last</span></div>` : ''}</div>
+      <ol class="tl">${items}</ol>
+      <p class="hint">Scores are scaled to 60 shots. A filled dot is a season best at the time.</p>
+    </div></div>`;
+}
 function renderHome(app){
   let list = allSessions();
   const mine = list.length > 0;
@@ -1148,6 +1232,7 @@ function renderHome(app){
     if (mo !== lastMonth){ rows += `<div class="month">${esc(mo)}</div>`; lastMonth = mo; }
     const sc = sessionScore(s), title = s.type === 'competition' ? (s.comp?.event || s.title || 'Competition') : (s.title || 'Practice');
     const d = s.date ? new Date(s.date + 'T12:00').toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'}) : '';
+    if (s.type === 'competition' && !s.example){ rows += compSheet(s, title, d); continue; }
     rows += `<button class="item" data-open="${s.id}"><span class="tag ${s.type === 'competition' ? 'c' : ''}">${s.type === 'competition' ? 'C' : 'P'}</span>
       <span style="min-width:0"><div class="t">${esc(title)}${s.example ? '<span class="ex">Example</span>' : ''}</div><div class="m">${esc(d)}${s.location || s.comp?.venue ? ' · ' + esc(s.comp?.venue || s.location) : ''}</div></span>
       <span class="sc"><b>${esc(sc.main)}</b><span>${esc(sc.sub)}</span></span></button>`;
@@ -2308,6 +2393,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.manual){ S.curManual = t.dataset.manual; S.view = 'manual'; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.ncat){ NB.cat = t.dataset.ncat; render(); return; }
   if (t.dataset.nstatus){ const n = S.notes[S.curNote]; n.status = t.dataset.nstatus; n.solvedAt = n.status === 'solved' ? Date.now() : null; touchNote(n); render(); toast(n.status === 'solved' ? 'Marked as solved' : 'Marked as still a problem'); return; }
+  if (t.dataset.season){ S.season = t.dataset.season; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (t.dataset.heatrange){ S.heatRange = t.dataset.heatrange; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (t.dataset.go){ S.view = t.dataset.go; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.cl){ if (RUN.cl !== t.dataset.cl){ RUN.cl = t.dataset.cl; RUN.done = {}; } S.view = 'check'; render(); window.scrollTo(0, 0); return; }
@@ -2563,6 +2649,7 @@ function renderProgress(app){
     ${pPts.length ? `<div class="section"><p class="eyebrow">Practice · average per shot</p><div class="panel">${lineChart([{pts: pPts, color: 'var(--ink)'}], {label: 'Practice average per shot over time', first: shortD(prac[0].date), last: shortD(prac[prac.length - 1].date)})}</div></div>` : ''}
     ${cPts.length ? `<div class="section"><p class="eyebrow">Competitions · final score per shot</p><div class="panel">${lineChart([{pts: cPts, color: 'var(--accent)', square: true}], {label: 'Competition score per shot over time', first: shortD(comps[0].date), last: shortD(comps[comps.length - 1].date)})}
       <div class="legend">${comps.slice(-6).reverse().map(s => `<span class="mono">${esc(shortD(s.date))} ${esc(s.comp.finalScore)}/${s.comp.format * 10}</span>`).join('')}</div></div></div>` : ''}
+    ${seasonTimeline()}
     ${seriesAnalysis()}
     ${cPts.length ? fieldCompare() : ''}
     ${ratingChart()}
