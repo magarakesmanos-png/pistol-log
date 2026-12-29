@@ -19,7 +19,7 @@
 :root{
   --bg:#ECEEEA; --surface:#FBFCFA; --sunk:#E2E5E0; --ink:#151A1C; --muted:#5B6560; --line:#D2D7D1;
   --accent:#C9361A; --accent-ink:#FFFFFF; --accent-soft:#F6DED7;
-  --card:#EAE3C8; --card-line:#22283A; --disc:#1C2336; --disc-line:#E9E3CB;
+  --card:#EAE3C8; --card-line:#22283A; --disc:#1C2336; --disc-hi:#2A3248; --disc-line:#E9E3CB; --heat:#E8531F;
   --good:#2E7A4C; --warn:#9A6514;
   --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -29,13 +29,13 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0F1314; --surface:#181D1F; --sunk:#121718; --ink:#E7EBE7; --muted:#97A29C; --line:#2A3235;
   --accent:#FF6B48; --accent-ink:#1A0A05; --accent-soft:#3A1E17;
-  --card:#D6CFB3; --card-line:#1E2433; --disc:#151B2B; --disc-line:#D6CFB3;
+  --card:#D6CFB3; --card-line:#1E2433; --disc:#151B2B; --disc-hi:#222A40; --disc-line:#D6CFB3; --heat:#FF6A2B;
   --good:#6CC28E; --warn:#E0A84A; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --bg:#0F1314; --surface:#181D1F; --sunk:#121718; --ink:#E7EBE7; --muted:#97A29C; --line:#2A3235;
   --accent:#FF6B48; --accent-ink:#1A0A05; --accent-soft:#3A1E17;
-  --card:#D6CFB3; --card-line:#1E2433; --disc:#151B2B; --disc-line:#D6CFB3;
+  --card:#D6CFB3; --card-line:#1E2433; --disc:#151B2B; --disc-hi:#222A40; --disc-line:#D6CFB3; --heat:#FF6A2B;
   --good:#6CC28E; --warn:#E0A84A; color-scheme:dark;
 }
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -109,11 +109,21 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .score-hero .sub b{display:block;color:var(--ink);font-family:var(--f-mono);font-size:16px;font-weight:500}
 .tgtbox{position:relative;background:var(--sunk);border-radius:var(--r);border:1px solid var(--line);overflow:hidden}
 .tgt{display:block;width:100%;height:auto;aspect-ratio:1/1;max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
-.tgt .shot circle.p{fill:var(--accent);fill-opacity:.82;stroke:#fff;stroke-width:.35}
+.tgt .shot .p.w{fill:#2b2622}
+.tgt .shot .rim.w{fill:#cfc3a0;opacity:.9}
+.tgt .shot .p.b{fill:#e9e2cc}
+.tgt .shot .rim.b{fill:#56596a;opacity:.9}
 .tgt .shot.old circle.p{fill:none;stroke:#7d8a86;stroke-width:.5;stroke-dasharray:1 .7}
-.tgt .shot.last circle.p{fill-opacity:1;stroke-width:.6}
-.tgt .shot text{font-family:var(--f-mono);font-size:2.4px;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.tgt .shot .selring{fill:none;stroke:var(--accent);stroke-width:.45}
+.tgt .shot text{font-family:var(--f-mono);font-size:2.3px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.tgt .shot text.w{fill:#f3eddc} .tgt .shot text.b{fill:#1c2336}
+.tgt .shot .selring{fill:none;stroke:var(--accent);stroke-width:.5}
+.tgt .shot .lastring{fill:none;stroke:var(--accent);stroke-width:.35;stroke-dasharray:.9 .6}
+.tgt .shot.dim .hb{opacity:.35;transform:scale(.45);transform-box:fill-box;transform-origin:center}
+.tgt .shot.fresh .hb{animation:impact .42s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
+.tgt .shot .ripple{fill:none;stroke:var(--accent);stroke-width:.5;animation:ripple .7s ease-out both;transform-box:fill-box;transform-origin:center;pointer-events:none}
+@keyframes impact{0%{transform:scale(2.4);opacity:0}60%{opacity:1}100%{transform:scale(1)}}
+@keyframes ripple{0%{transform:scale(1);opacity:.9}100%{transform:scale(4.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tgt .shot.fresh .hb,.tgt .shot .ripple{animation:none}.tgt .shot .ripple{display:none}}
 .tgt .mpi{stroke:var(--good);stroke-width:.5;fill:none}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
@@ -146,6 +156,28 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .tabs button svg{width:22px;height:22px}
 .tabs button[aria-current="page"]{color:var(--accent)}
 /* modal */
+.sumwrap{position:fixed;inset:0;z-index:30;background:rgba(10,12,18,.55);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease both}
+.sumcard{background:var(--surface,var(--bg));color:var(--ink);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:slideUp .32s cubic-bezier(.2,.9,.3,1) both;max-height:92vh;overflow:auto}
+@media (min-width:640px){.sumwrap{align-items:center}.sumcard{border-radius:20px}}
+.sumcard h2{margin:2px 0 14px;font-family:var(--f-display);font-size:24px}
+.sumgrid{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
+.sumtgt .tgt{border-radius:10px}
+.sumbig .n{font-family:var(--f-display);font-size:64px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.sumbig .l{color:var(--muted);font-size:13px;margin-top:4px}
+.sumbig .proj{margin-top:12px;display:inline-flex;gap:8px;align-items:baseline;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--muted)}
+.sumbig .proj b{font-family:var(--f-mono);font-size:16px;color:var(--ink)}
+.sumstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 12px}
+.sumstats>div{border:1px solid var(--line);border-radius:12px;padding:10px}
+.sumstats b{display:block;font-family:var(--f-display);font-size:24px}
+.sumstats b small{font-size:12px;font-weight:400;color:var(--muted)}
+.sumstats span{font-size:11.5px;color:var(--muted);line-height:1.35}
+.sumser{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.sumser>div{flex:1;min-width:52px;text-align:center;background:var(--accent-soft);border-radius:10px;padding:6px 4px}
+.sumser span{display:block;font-size:10.5px;color:var(--muted)} .sumser b{font-family:var(--f-mono);font-size:16px}
+.sumline{font-size:14px;margin:6px 0 16px;padding-left:10px;border-left:3px solid var(--line)}
+.sumline.up{border-color:#2E9E5B}.sumline.down{border-color:var(--accent)}
+@keyframes fadeIn{from{opacity:0}}@keyframes slideUp{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sumwrap,.sumcard{animation:none}}
 .modal{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px)}
 .modal .wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:40px auto 12px}
@@ -790,39 +822,59 @@ function exampleSession(){
 const curSession = () => S.cur === 'example' ? exampleSession() : S.sessions[S.cur];
 
 // ---------- target rendering ----------
-function ringsMarkup(overlay){
+let TV_N = 0;
+// Paper target drawn to ISSF size: cream card with a subtle paper grain, printed rings and numbers, matt black aiming mark.
+function ringsMarkup(overlay, uid){
   let h = '';
-  if (!overlay) h += `<rect x="-85" y="-85" width="170" height="170" fill="var(--card)"/>`;
-  for (let n = 1; n <= 6; n++) h += `<circle r="${RING_D[n] / 2}" fill="none" stroke="${overlay ? '#00E0FF' : 'var(--card-line)'}" stroke-width="${overlay ? .3 : .22}"/>`;
-  if (!overlay) h += `<circle r="${DISC_R}" fill="var(--disc)"/>`;
+  if (!overlay) h += `<defs>
+    <filter id="grain${uid}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .2  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <radialGradient id="vig${uid}" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#5a4a20" stop-opacity=".16"/></radialGradient>
+    <radialGradient id="disc${uid}" r=".6" cx=".45" cy=".42"><stop offset="0" stop-color="var(--disc-hi)"/><stop offset="1" stop-color="var(--disc)"/></radialGradient>
+  </defs>
+  <rect x="-85" y="-85" width="170" height="170" fill="var(--card)"/>
+  <rect x="-85" y="-85" width="170" height="170" fill="#fff" filter="url(#grain${uid})"/>
+  <rect x="-85" y="-85" width="170" height="170" fill="url(#vig${uid})"/>`;
+  const line = overlay ? '#00E0FF' : 'var(--card-line)', dl = overlay ? '#00E0FF' : 'var(--disc-line)';
+  for (let n = 1; n <= 6; n++) h += `<circle r="${RING_D[n] / 2}" fill="none" stroke="${line}" stroke-width="${overlay ? .3 : .2}" ${overlay ? '' : 'stroke-opacity=".85"'}/>`;
+  if (!overlay) h += `<circle r="${DISC_R}" fill="url(#disc${uid})"/>`;
   else h += `<circle r="${DISC_R}" fill="none" stroke="#00E0FF" stroke-width=".45"/>`;
-  for (const n of [8, 9, 10]) h += `<circle r="${RING_D[n] / 2}" fill="none" stroke="${overlay ? '#00E0FF' : 'var(--disc-line)'}" stroke-width="${overlay ? .3 : .22}"/>`;
-  h += `<circle r="${INNER_TEN_D / 2}" fill="none" stroke="${overlay ? '#00E0FF' : 'var(--disc-line)'}" stroke-width=".18"/>`;
+  for (const n of [8, 9, 10]) h += `<circle r="${RING_D[n] / 2}" fill="none" stroke="${dl}" stroke-width="${overlay ? .3 : .2}" stroke-opacity=".9"/>`;
+  h += `<circle r="${INNER_TEN_D / 2}" fill="none" stroke="${dl}" stroke-width=".16"/>`;
   if (!overlay) for (let n = 1; n <= 8; n++){
     const r = RING_D[n] / 2 - 4, f = n >= 7 ? 'var(--disc-line)' : 'var(--card-line)';
-    for (const [x, y] of [[0, -r], [0, r], [-r, 0], [r, 0]]) h += `<text x="${x}" y="${y}" fill="${f}" font-size="3" font-family="IBM Plex Sans,system-ui,sans-serif" text-anchor="middle" dominant-baseline="central">${n}</text>`;
+    for (const [x, y] of [[0, -r], [0, r], [-r, 0], [r, 0]]) h += `<text x="${x}" y="${y}" fill="${f}" fill-opacity=".9" font-size="3" font-family="IBM Plex Sans,system-ui,sans-serif" font-weight="500" text-anchor="middle" dominant-baseline="central">${n}</text>`;
   }
   return h;
+}
+// A torn pellet hole: ragged edge from a small seeded random walk, so each hole looks different but stays the same.
+function holePath(id, r){
+  let seed = 0; for (const ch of String(id)) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296;
+  let d = ''; const N = 14;
+  for (let i = 0; i < N; i++){ const a = i / N * Math.PI * 2, rr = r * (0.9 + rnd() * 0.18); d += (i ? 'L' : 'M') + (Math.cos(a) * rr).toFixed(2) + ' ' + (Math.sin(a) * rr).toFixed(2); }
+  return d + 'Z';
 }
 const NS = 'http://www.w3.org/2000/svg';
 class TargetView {
   constructor(el, opt){
     this.el = el; this.opt = opt; this.zoom = 1; this.cx = 0; this.cy = 0; this.sel = null; this.addMode = false;
-    el.innerHTML = `<svg class="tgt" viewBox="-85 -85 170 170" tabindex="0" aria-label="Target. Shots are plotted at their measured position."><g class="bgimg"></g><g class="rings">${ringsMarkup(false)}</g><g class="layer"></g></svg>
-      <div class="zoom">${[1, 2, 4].map(z => `<button type="button" data-z="${z}" aria-pressed="${z === 1}">${z}×</button>`).join('')}</div>`;
+    this.uid = ++TV_N; this.seen = null; this.heat = !!opt.heat;
+    el.innerHTML = `<svg class="tgt" viewBox="-85 -85 170 170" tabindex="0" aria-label="Target. Shots are plotted at their measured position."><defs><filter id="blur${this.uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><g class="bgimg"></g><g class="rings">${ringsMarkup(false, this.uid)}</g><g class="heat"></g><g class="layer"></g></svg>
+      <div class="zoom">${[1, 2, 4].map(z => `<button type="button" data-z="${z}" aria-pressed="${z === 1}">${z}×</button>`).join('')}${opt.heatToggle ? `<button type="button" data-heat aria-pressed="${this.heat}" title="Heat map">Heat</button>` : ''}</div>`;
     this.svg = el.querySelector('svg'); this.layer = el.querySelector('.layer');
-    el.querySelectorAll('.zoom button').forEach(b => b.onclick = () => this.setZoom(+b.dataset.z));
+    el.querySelectorAll('.zoom button[data-z]').forEach(b => b.onclick = () => this.setZoom(+b.dataset.z));
+    const hb = el.querySelector('[data-heat]'); if (hb) hb.onclick = () => { this.heat = !this.heat; hb.setAttribute('aria-pressed', this.heat); this.render(); };
     this.bind(); this.render();
   }
   setBackground(href){
     const g = this.svg.querySelector('.bgimg');
     g.innerHTML = href ? `<image href="${href}" x="-90" y="-90" width="180" height="180" preserveAspectRatio="none"/>` : '';
-    this.svg.querySelector('.rings').innerHTML = ringsMarkup(!!href);
+    this.svg.querySelector('.rings').innerHTML = ringsMarkup(!!href, this.uid);
   }
   setZoom(z){
     this.zoom = z; if (z === 1){ this.cx = 0; this.cy = 0; }
     else { const st = groupStats(this.opt.shots().filter(s => !s.old)); if (st.mx !== undefined && z >= 4){ this.cx = st.mx; this.cy = -st.my; } }
-    this.clampPan(); this.el.querySelectorAll('.zoom button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.z === z)); this.render();
+    this.clampPan(); this.el.querySelectorAll('.zoom button[data-z]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.z === z)); this.render();
   }
   clampPan(){ const half = 85 / this.zoom, lim = 85 - half; this.cx = Math.max(-lim, Math.min(lim, this.cx)); this.cy = Math.max(-lim, Math.min(lim, this.cy)); }
   render(){
@@ -832,9 +884,14 @@ class TargetView {
     const st = this.opt.showMpi ? groupStats(shots.filter(s => !s.old)) : null;
     if (st && st.n >= 3) h += `<g class="mpi"><line x1="${st.mx - 2}" y1="${-st.my}" x2="${st.mx + 2}" y2="${-st.my}"/><line x1="${st.mx}" y1="${-st.my - 2}" x2="${st.mx}" y2="${-st.my + 2}"/><circle cx="${st.mx}" cy="${-st.my}" r="${st.mr}" stroke-dasharray="1 1"/></g>`;
     const live = shots.filter(s => !s.old), lastId = live.length ? live[live.length - 1].id : null;
+    const first = !this.seen; this.seen = this.seen || new Set();
+    const heat = this.heat && live.length;
+    this.svg.querySelector('.heat').innerHTML = heat ? `<g filter="url(#blur${this.uid})">${live.map(s => `<circle cx="${s.x}" cy="${-s.y}" r="5" fill="var(--heat)" fill-opacity="${Math.min(.6, 3.2 / Math.sqrt(live.length))}"/>`).join('')}</g><g filter="url(#blur${this.uid})">${live.map(s => `<circle cx="${s.x}" cy="${-s.y}" r="2.2" fill="#FFD23F" fill-opacity="${Math.min(.5, 1.6 / Math.sqrt(live.length))}"/>`).join('')}</g>` : '';
     shots.forEach((s, i) => {
-      const num = s.old ? '' : (live.indexOf(s) + 1);
-      h += `<g class="shot${s.old ? ' old' : ''}${s.id === lastId ? ' last' : ''}" data-id="${s.id}" transform="translate(${s.x} ${-s.y})">${this.sel === s.id ? `<circle class="selring" r="3.6"/>` : ''}<circle class="p" r="${PELLET_R}"/>${this.zoom >= 2 && !s.old ? `<text>${num}</text>` : ''}</g>`;
+      const num = s.old ? '' : (live.indexOf(s) + 1), onBlack = Math.hypot(s.x, s.y) < DISC_R - 1;
+      const fresh = !first && !s.old && !this.seen.has(s.id); this.seen.add(s.id);
+      const hole = s.old ? `<circle class="p" r="${PELLET_R}"/>` : `<path class="rim ${onBlack ? 'b' : 'w'}" d="${holePath(s.id + 'r', PELLET_R + .45)}"/><path class="p ${onBlack ? 'b' : 'w'}" d="${holePath(s.id, PELLET_R)}"/>`;
+      h += `<g class="shot${s.old ? ' old' : ''}${s.id === lastId ? ' last' : ''}${fresh ? ' fresh' : ''}${heat ? ' dim' : ''}" data-id="${s.id}" transform="translate(${s.x} ${-s.y})">${fresh ? `<circle class="ripple" r="${PELLET_R}"/>` : ''}<g class="hb">${hole}</g>${this.sel === s.id ? `<circle class="selring" r="3.8"/>` : s.id === lastId && !s.old && live.length > 1 ? `<circle class="lastring" r="3.5"/>` : ''}${this.zoom >= 2 && !s.old ? `<text class="${onBlack ? 'b' : 'w'}">${num}</text>` : ''}</g>`;
     });
     this.layer.innerHTML = h;
   }
@@ -889,7 +946,7 @@ const ICON = {
   del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>'
 };
-const ui = {tv: null, sel: null, confirmDel: false, reset(){ this.tv = null; this.sel = null; this.confirmDel = false; }};
+const ui = {tv: null, sel: null, confirmDel: false, reset(){ this.tv = null; this.sel = null; this.confirmDel = false; this.sid = null; this.startN = 0; }};
 
 function storageChip(){
   const pend = Object.values(S.sessions).some(s => s.localOnly);
@@ -967,8 +1024,54 @@ function renderHome(app){
     </div></div>`;
 }
 
+// ---------- Session summary card ----------
+function bestRun(shots, len){
+  if (shots.length < len) return null; let best = -1, at = 0;
+  const r = shots.map(z => scoreShot(z).ring);
+  for (let i = 0; i + len <= r.length; i++){ const t = r.slice(i, i + len).reduce((x, y) => x + y, 0); if (t > best){ best = t; at = i; } }
+  return {total: best, from: at + 1, to: at + len};
+}
+function summaryData(s){
+  const st = groupStats(s.shots), prev = allSessions().filter(x => x.type === 'practice' && x.id !== s.id && !x.example && x.shots.length >= 5 && (x.date || '') <= (s.date || '9')).slice(0, 10);
+  const pAvg = prev.length ? prev.reduce((a, x) => a + groupStats(x.shots).avg, 0) / prev.length : null;
+  const pMr = prev.length ? prev.reduce((a, x) => a + (groupStats(x.shots).mr || 0), 0) / prev.length : null;
+  const ser = []; for (let i = 0; i + 10 <= s.shots.length; i += 10) ser.push(groupStats(s.shots.slice(i, i + 10)).total);
+  return {st, pAvg, pMr, nPrev: prev.length, ser, best: bestRun(s.shots, 10), tens: s.shots.filter(z => scoreShot(z).ring === 10).length};
+}
+function showSummary(s){
+  const d = summaryData(s), st = d.st, proj = Math.round(st.avg * 60);
+  const diff = d.pAvg != null ? (st.avg - d.pAvg) * 60 : null;
+  const tone = diff == null ? '' : diff >= 3 ? 'up' : diff <= -3 ? 'down' : 'flat';
+  const line = diff == null ? 'First practice with shots on record. This one sets the bar.' :
+    tone === 'up' ? `About ${Math.round(diff)} points above your recent level over 60 shots.` :
+    tone === 'down' ? `About ${Math.round(-diff)} points below your recent level. One session is one session.` : 'Right on your recent level.';
+  const el = document.createElement('div'); el.id = 'sumcard'; el.className = 'sumwrap';
+  el.innerHTML = `<div class="sumcard" role="dialog" aria-modal="true" aria-labelledby="sumT">
+    <p class="eyebrow">Session done · ${esc(s.date || '')}</p>
+    <h2 id="sumT">${esc(s.title || 'Practice')}</h2>
+    <div class="sumgrid">
+      <div class="sumtgt" id="sumTgt"></div>
+      <div class="sumbig"><div class="n">${st.total}</div><div class="l">${st.n} shots · ${fmt2(st.avg)} a shot</div>
+        <div class="proj"><span>Pace for 60</span><b>${proj}</b></div></div>
+    </div>
+    <div class="sumstats">
+      ${d.best ? `<div><b>${d.best.total}</b><span>best 10 in a row<br>shots ${d.best.from}–${d.best.to}</span></div>` : `<div><b>${d.tens}</b><span>tens</span></div>`}
+      <div><b>${st.mr != null ? fmt1(st.mr) : '—'}<small> mm</small></b><span>group radius${d.pMr ? `<br>usual ${fmt1(d.pMr)}` : ''}</span></div>
+      <div><b>${st.xs}</b><span>inner tens</span></div>
+    </div>
+    ${d.ser.length > 1 ? `<div class="sumser">${d.ser.map((v, i) => `<div><span>S${i + 1}</span><b>${v}</b></div>`).join('')}</div>` : ''}
+    <p class="sumline ${tone}">${line}${d.nPrev ? ` <span class="muted">(vs. your last ${d.nPrev} practices)</span>` : ''}</p>
+    <div class="row"><button class="btn primary" data-act="sumdone">Done</button><button class="btn" data-act="sumclose">Back to session</button></div>
+  </div>`;
+  document.body.appendChild(el);
+  new TargetView($('#sumTgt'), {shots: () => s.shots, readonly: true, showMpi: true});
+  el.querySelector('.zoom')?.remove();
+  el.addEventListener('click', ev => { if (ev.target === el) el.remove(); });
+  el.querySelector('[data-act="sumdone"]').focus();
+}
 function renderSession(app){
   const s = curSession(), ro = !!s.example, comp = s.type === 'competition';
+  if (ui.sid !== s.id){ ui.sid = s.id; ui.startN = s.shots.length; }
   const st = groupStats(s.shots);
   const c = s.comp || {};
   const nSeries = Math.ceil((c.format || 60) / 10);
@@ -1017,7 +1120,8 @@ function renderSession(app){
         <button class="btn" data-act="delshot" id="delBtn" disabled>${ICON.del}Delete shot</button>
       </div>
       <div id="nudge"></div>
-      <p class="hint" id="tgtHint">Drag a shot to move it. Turn on “Add shot” and tap the target to plot a shot by hand.</p>`}
+      <p class="hint" id="tgtHint">Drag a shot to move it. Turn on “Add shot” and tap the target to plot a shot by hand.</p>
+      ${!comp && s.shots.length >= 5 ? `<div class="row" style="margin-top:10px"><button class="btn" data-act="finish">See summary</button></div>` : ''}`}
     </div>
     <div class="section" id="statsSec"></div>
     <div class="section"><p class="eyebrow">Shots</p><div class="shots" id="shotList"></div></div>
@@ -1028,7 +1132,7 @@ function renderSession(app){
       <textarea id="s_notes" data-field="notes" placeholder="${comp ? 'How the match went: preparation, nerves, conditions, what to work on' : 'What you worked on: grip, trigger, hold, breathing, conditions'}" ${ro ? 'readonly' : ''}>${esc(s.notes)}</textarea></div>
     ${ro ? '' : `<div class="section"><button class="btn danger" data-act="delsession">${ICON.del}Delete session</button><div id="delConfirm"></div></div>`}
   </div>`;
-  const tv = new TargetView($('#tgt'), {
+  const tv = new TargetView($('#tgt'), {heatToggle: true,
     shots: () => curSession().shots, readonly: ro, showMpi: true,
     onAdd: (x, y) => { const cs = curSession(); const card = cs.shots.length ? Math.max(...cs.shots.map(z => z.card || 1)) : 1; const sh = {id: uid(), x, y, card, src: 'manual', t: Date.now()}; cs.shots.push(sh); touch(cs); refreshShots(); return sh.id; },
     onSelect: id => { ui.sel = id; refreshShots(); },
@@ -2045,6 +2149,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.manual){ S.curManual = t.dataset.manual; S.view = 'manual'; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.ncat){ NB.cat = t.dataset.ncat; render(); return; }
   if (t.dataset.nstatus){ const n = S.notes[S.curNote]; n.status = t.dataset.nstatus; n.solvedAt = n.status === 'solved' ? Date.now() : null; touchNote(n); render(); toast(n.status === 'solved' ? 'Marked as solved' : 'Marked as still a problem'); return; }
+  if (t.dataset.heatrange){ S.heatRange = t.dataset.heatrange; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (t.dataset.go){ S.view = t.dataset.go; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.cl){ if (RUN.cl !== t.dataset.cl){ RUN.cl = t.dataset.cl; RUN.done = {}; } S.view = 'check'; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.ck !== undefined){ RUN.done[t.dataset.ck] = !RUN.done[t.dataset.ck]; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
@@ -2098,7 +2203,13 @@ document.addEventListener('click', ev => {
   if (a === 'delnote'){ $('#nDelConfirm').innerHTML = `<div class="confirm">Delete this for good? <button class="btn danger" data-act="delnoteyes">Delete</button><button class="btn" data-act="delnoteno">Keep</button></div>`; return; }
   if (a === 'delnoteno'){ $('#nDelConfirm').innerHTML = ''; return; }
   if (a === 'delnoteyes'){ delete S.notes[S.curNote]; writeCache(); S.view = 'notes'; render(); toast('Deleted'); return; }
-  if (a === 'back'){ S.view = 'home'; ui.reset(); render(); return; }
+  if (a === 'back' || a === 'finish'){
+    const cs = S.view === 'session' ? curSession() : null;
+    if (cs && !cs.example && cs.type === 'practice' && cs.shots.length >= 5 && (a === 'finish' || cs.shots.length > (ui.startN || 0))){ showSummary(cs); return; }
+    S.view = 'home'; ui.reset(); render(); return;
+  }
+  if (a === 'sumclose'){ $('#sumcard')?.remove(); return; }
+  if (a === 'sumdone'){ $('#sumcard')?.remove(); S.view = 'home'; ui.reset(); render(); return; }
   if (a === 'cam') return $('#fileCam').click();
   if (a === 'gal') return $('#fileGal').click();
   if (a === 'add'){ ui.tv.addMode = !ui.tv.addMode; t.classList.toggle('on', ui.tv.addMode); t.setAttribute('aria-pressed', ui.tv.addMode); $('#tgtHint').textContent = ui.tv.addMode ? 'Tap the target where the hole is. Zoom in for accuracy. Tap “Add shot” again when done.' : 'Drag a shot to move it. Turn on “Add shot” and tap the target to plot a shot by hand.'; return; }
@@ -2300,11 +2411,16 @@ function renderProgress(app){
       <div style="display:grid;grid-template-columns:repeat(11,1fr);gap:4px;text-align:center;font-family:var(--f-mono);font-size:11px;color:var(--muted)">${[10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(r => `<span>${Math.round(dist[r] / allShots.length * 100)}%</span>`).join('')}</div>
       ${st.n >= 3 ? `<p class="hint">Overall group centre: ${Math.hypot(st.mx, st.my) < 1 ? 'centred' : `${fmt1(Math.hypot(st.mx, st.my))} mm at ${clockOf(st.mx, st.my)} o’clock`}. Mean radius ${fmt1(st.mr)} mm. Inner tens ${Math.round(st.xs / st.n * 100)}%.</p>` : ''}
     </div></div>
-    <div class="section"><p class="eyebrow">Last 10 practices on one target</p><div class="tgtbox" id="heat" style="max-width:520px"></div></div>` : ''}
+    <div class="section"><p class="eyebrow">Where your shots land</p>
+      <div class="filters" role="group" aria-label="Period">${[['28', '4 weeks'], ['91', '3 months'], ['all', 'All time']].map(([k, l]) => `<button data-heatrange="${k}" aria-pressed="${(S.heatRange || '91') === k}">${l}</button>`).join('')}</div>
+      <div class="tgtbox" id="heat" style="max-width:520px"></div><p class="hint" id="heatHint"></p></div>` : ''}
   </div>`;
   if (allShots.length){
-    const recentShots = ses.filter(s => s.type === 'practice').slice(-10).flatMap(s => s.shots).map(z => ({...z}));
-    new TargetView($('#heat'), {shots: () => recentShots, readonly: true, showMpi: true});
+    const r = S.heatRange || '91', from = r === 'all' ? '' : new Date(Date.now() - (+r) * 864e5).toISOString().slice(0, 10);
+    const recentShots = ses.filter(s => s.type === 'practice' && (s.date || '') >= from).flatMap(s => s.shots).map(z => ({...z}));
+    new TargetView($('#heat'), {shots: () => recentShots, readonly: true, showMpi: true, heat: true, heatToggle: true});
+    const hs = groupStats(recentShots);
+    $('#heatHint').textContent = recentShots.length ? `${recentShots.length} practice shots. The glow is where they cluster; the green cross is the centre of the group${hs.n >= 3 ? `, ${fmt1(Math.hypot(hs.mx, hs.my))} mm from the middle` : ''}.` : 'No practice shots in this period.';
   }
 }
 
