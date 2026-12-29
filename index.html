@@ -174,6 +174,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .tabs button{border:0;background:transparent;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
 .tabs button svg{width:22px;height:22px}
+:root:lang(el) .tabs button{font-size:11px;letter-spacing:-.01em}
 .tabs button{position:relative}
 .tabs button[aria-current="page"]{color:var(--accent)}
 .tabs button::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--accent);transform:scaleX(0);transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
@@ -800,8 +801,8 @@ function removeSession(id){
 }
 async function initStorage(){
   S.sessions = readCache(); S.loaded = true;
-  migratePracticeNotes();
-  S.storage = 'local'; render();
+  migratePracticeNotes(); applyTheme();
+  S.storage = 'local'; render(); applyLang();
   if (!FIREBASE_CONFIG) return;
   S.storage = 'connecting'; updateChip();
   try {
@@ -1024,6 +1025,230 @@ class TargetView {
   nudge(dx, dy){ const s = this.opt.shots().find(s => s.id === this.sel); if (!s) return; s.x = Math.round((s.x + dx) * 100) / 100; s.y = Math.round((s.y + dy) * 100) / 100; this.render(); this.opt.onChange?.('move', s.id); }
 }
 
+// ---------- Greek interface ----------
+// The app is written in English; when Greek is chosen, interface text is swapped on screen as it appears.
+// Your own words (notes, titles, event names) and the article texts are left as they are.
+const EL = {
+  // shell and tabs
+  'Log': 'Ημερολόγιο', 'Notes': 'Σημειώσεις', 'Train': 'Προπόνηση', 'Progress': 'Πρόοδος', 'Data': 'Δεδομένα', 'Main': 'Κύριο μενού',
+  'Pistol': 'Pistol', 'Air pistol · 10 m · ISSF': 'Αεροβόλο πιστόλι · 10 μ · ISSF',
+  'Saved on this phone': 'Αποθηκευμένο στο κινητό', 'Saving…': 'Αποθήκευση…', 'Offline · saved on phone': 'Εκτός σύνδεσης · στο κινητό',
+  'Back': 'Πίσω', 'Back to sessions': 'Πίσω στις συνεδρίες', 'Done': 'Τέλος', 'Cancel': 'Άκυρο', 'Save': 'Αποθήκευση', 'Delete': 'Διαγραφή', 'Keep': 'Κράτησέ το',
+  'Start': 'Έναρξη', 'Stop': 'Διακοπή', 'Pause': 'Παύση', 'Resume': 'Συνέχεια', 'Edit': 'Επεξεργασία', 'Close': 'Κλείσιμο', 'Import': 'Εισαγωγή', 'Copy': 'Αντιγραφή',
+  'Ready': 'Έτοιμο', 'Yes': 'Ναι', 'No': 'Όχι', 'All': 'Όλα', 'Other': 'Άλλο', 'Goal': 'Στόχος', 'Type': 'Τύπος', 'Status': 'Κατάσταση', 'Title': 'Τίτλος',
+  // home
+  'New practice': 'Νέα προπόνηση', 'Free shooting, any number of shots': 'Ελεύθερη σκοποβολή, όσες βολές θέλεις',
+  'New competition': 'Νέος αγώνας', 'Final score, series and notes': 'Τελικό σκορ, σειρές και σημειώσεις',
+  'Personal bests': 'Ατομικά ρεκόρ', 'Best match': 'Καλύτερος αγώνας', 'Best series': 'Καλύτερη σειρά', 'Best practice': 'Καλύτερη προπόνηση', 'Tightest group': 'Πιο σφιχτή ομάδα',
+  'Last 30 days': 'Τελευταίες 30 ημέρες', 'Sessions': 'Συνεδρίες', 'Practice shots': 'Βολές προπόνησης', 'Avg / shot': 'Μ.Ο. / βολή',
+  'scaled to 60 shots': 'αναγωγή σε 60 βολές', 'no results yet': 'κανένα αποτέλεσμα ακόμα', 'Practice': 'Προπόνηση', 'Competition': 'Αγώνας', 'Filter': 'Φίλτρο',
+  'Example': 'Παράδειγμα', 'Example practice': 'Παράδειγμα προπόνησης', 'No sessions of this type yet.': 'Δεν υπάρχουν ακόμα συνεδρίες αυτού του τύπου.',
+  'The example shows what a session looks like. It is not saved. Start a practice to record your own.': 'Το παράδειγμα δείχνει πώς είναι μια συνεδρία. Δεν αποθηκεύεται. Ξεκίνα μια προπόνηση για να καταγράψεις τη δική σου.',
+  'Back up now': 'Αντίγραφο τώρα', 'You haven’t made a backup yet. Save one to Google Drive so you don’t lose your sessions and notes.': 'Δεν έχεις κάνει ακόμα αντίγραφο ασφαλείας. Αποθήκευσε ένα στο Google Drive για να μη χάσεις συνεδρίες και σημειώσεις.',
+  'weeks in a row': 'εβδομάδες στη σειρά', 'week in a row': 'εβδομάδα στη σειρά', 'Last 12 weeks': 'Τελευταίες 12 εβδομάδες',
+  'This week done ✓': 'Αυτή η εβδομάδα έγινε ✓', 'Shoot this week to keep it going': 'Ρίξε αυτή την εβδομάδα για να συνεχιστεί', 'Start a new streak this week': 'Ξεκίνα νέο σερί αυτή την εβδομάδα',
+  'Milestone': 'Ορόσημο', 'Winner': 'Νικητής', 'PB': 'ΑΡ',
+  // session
+  'Date': 'Ημερομηνία', 'Place': 'Τόπος', 'Pellets': 'Βλήματα', 'Range': 'Σκοπευτήριο', 'Brand, batch': 'Μάρκα, παρτίδα', 'Practice name': 'Όνομα προπόνησης', 'Session name': 'Όνομα συνεδρίας',
+  'shots': 'βολές', 'avg / shot': 'μ.ο. / βολή', 'decimal': 'δεκαδικό', 'inner tens': 'εσωτερικά δεκάρια', 'Target': 'Στόχος', 'Heat': 'Θερμ.', 'Heat map': 'Θερμικός χάρτης',
+  'Scan target': 'Σάρωση στόχου', 'From photos': 'Από φωτογραφίες', 'Add shot': 'Προσθήκη βολής', 'Delete shot': 'Διαγραφή βολής', 'See summary': 'Σύνοψη',
+  'Drag a shot to move it. Turn on “Add shot” and tap the target to plot a shot by hand.': 'Σύρε μια βολή για να τη μετακινήσεις. Πάτα «Προσθήκη βολής» και άγγιξε τον στόχο για να βάλεις βολή με το χέρι.',
+  'Tap the target where the hole is. Zoom in for accuracy. Tap “Add shot” again when done.': 'Άγγιξε τον στόχο εκεί που είναι η τρύπα. Μεγέθυνε για ακρίβεια. Πάτα ξανά «Προσθήκη βολής» όταν τελειώσεις.',
+  'Target. Shots are plotted at their measured position.': 'Στόχος. Οι βολές φαίνονται στη μετρημένη θέση τους.',
+  'Series of 10': 'Σειρές των 10', 'Group': 'Ομάδα βολών', 'Group centre': 'Κέντρο ομάδας', 'Mean radius': 'Μέση ακτίνα', 'Extreme spread': 'Μέγιστη διασπορά', 'Spread H / V (SD)': 'Διασπορά Ο / Κ (ΤΑ)',
+  'Green cross and dashed circle on the target: group centre and mean radius. Ring widths are 8 mm, so a mean radius under 8 mm means most shots stay within one ring of the group centre.': 'Πράσινος σταυρός και διακεκομμένος κύκλος: κέντρο ομάδας και μέση ακτίνα. Κάθε κύκλος έχει πλάτος 8 mm, άρα μέση ακτίνα κάτω από 8 mm σημαίνει ότι οι περισσότερες βολές μένουν μέσα σε έναν κύκλο από το κέντρο της ομάδας.',
+  'Shots': 'Βολές', 'Shot tasks': 'Ερωτήσεις βολής', 'pts': 'πόντοι',
+  'Tap a box to mark it: ✓ yes, ✗ no, ○ uncertain. Or select a shot on the target and answer the questions there.': 'Άγγιξε ένα κουτί: ✓ ναι, ✗ όχι, ○ αβέβαιο. Ή διάλεξε μια βολή στον στόχο και απάντησε εκεί.',
+  'Front sight controlled until the very end of aiming': 'Έλεγχος στόχαστρου μέχρι το τέλος της σκόπευσης',
+  'In control of grip and trigger after the shot': 'Έλεγχος λαβής και σκανδάλης μετά τη βολή',
+  'Satisfied with the feeling of the recoil': 'Ικανοποιημένος με την αίσθηση της ανάκρουσης',
+  'Started the triggering in time': 'Ξεκίνησα το πάτημα της σκανδάλης έγκαιρα',
+  'How it went': 'Πώς πήγε', 'Stability': 'Σταθερότητα', 'Front sight': 'Στόχαστρο', 'Trigger': 'Σκανδάλη', 'Grip contact': 'Επαφή λαβής', 'Balance': 'Ισορροπία',
+  'Out of 10. Drag to rate; untouched ones stay unrated.': 'Με άριστα το 10. Σύρε για βαθμό· όσα δεν αγγίξεις μένουν χωρίς βαθμό.',
+  'Conditions': 'Συνθήκες', 'Sleep the night before (hours)': 'Ύπνος το προηγούμενο βράδυ (ώρες)', 'How I felt': 'Πώς ένιωθα',
+  'Bad': 'Άσχημα', 'Not great': 'Όχι καλά', 'OK': 'Εντάξει', 'Good': 'Καλά', 'Great': 'Τέλεια',
+  'Days before (training, sport, rest)': 'Προηγούμενες μέρες (προπόνηση, άθληση, ξεκούραση)', 'e.g. 7': 'π.χ. 7',
+  'e.g. Fri legs and shoulders, Sat basketball, Sun rest': 'π.χ. Παρ πόδια και ώμοι, Σαβ μπάσκετ, Κυρ ξεκούραση',
+  'Problems in this session': 'Προβλήματα σε αυτή τη συνεδρία', 'New problem from this session': 'Νέο πρόβλημα από αυτή τη συνεδρία',
+  'What you worked on: grip, trigger, hold, breathing, conditions': 'Σε τι δούλεψες: λαβή, σκανδάλη, κράτημα, αναπνοή, συνθήκες',
+  'Delete session': 'Διαγραφή συνεδρίας', 'Delete this session and all its shots?': 'Διαγραφή αυτής της συνεδρίας και όλων των βολών της;',
+  'No shots yet. Scan the target or add shots by hand.': 'Καμία βολή ακόμα. Σάρωσε τον στόχο ή πρόσθεσε βολές με το χέρι.',
+  'Result': 'Αποτέλεσμα', 'Event': 'Αγώνας', 'Venue': 'Τόπος', 'Format': 'Μορφή', 'Final score': 'Τελικό σκορ', 'Inner tens': 'Εσωτερικά δεκάρια', 'Placement': 'Θέση',
+  'Final (decimal)': 'Τελικός (δεκαδικά)', 'Winning score': 'Σκορ νικητή', 'Shooters': 'Σκοπευτές', '(optional)': '(προαιρετικά)', 'Series total:': 'Σύνολο σειρών:',
+  'Shot plot (optional)': 'Θέσεις βολών (προαιρετικά)', 'Competition name': 'Όνομα αγώνα', 'e.g. Greek Championship': 'π.χ. Πανελλήνιο Πρωτάθλημα', 'If you shot a final': 'Αν έριξες τελικό',
+  'How the match went: preparation, nerves, conditions, what to work on': 'Πώς πήγε ο αγώνας: προετοιμασία, άγχος, συνθήκες, τι να δουλέψεις',
+  '60 shots · max 600': '60 βολές · μέγ. 600', '40 shots · max 400': '40 βολές · μέγ. 400', '30 shots · max 300': '30 βολές · μέγ. 300', '20 shots · max 200': '20 βολές · μέγ. 200',
+  'Competition': 'Αγώνας',
+  // summary card
+  'Pace for 60': 'Ρυθμός για 60', 'best 10 in a row': 'καλύτερες 10 στη σειρά', 'group radius': 'ακτίνα ομάδας', 'tens': 'δεκάρια', 'mm': 'mm',
+  'First practice with shots on record. This one sets the bar.': 'Πρώτη προπόνηση με βολές. Αυτή βάζει τον πήχη.', 'Right on your recent level.': 'Ακριβώς στο πρόσφατο επίπεδό σου.',
+  'Back to session': 'Πίσω στη συνεδρία',
+  // scan
+  'Reading target': 'Ανάγνωση στόχου', 'Finding the black and the holes': 'Εντοπισμός του μαύρου και των τρυπών', 'This takes a few seconds on a phone.': 'Χρειάζεται λίγα δευτερόλεπτα στο κινητό.',
+  'Scan failed': 'Η σάρωση απέτυχε', 'Check the shots': 'Έλεγξε τις βολές', 'Fix anything the scan got wrong': 'Διόρθωσε ό,τι διάβασε λάθος η σάρωση',
+  'Fix alignment': 'Διόρθωση ευθυγράμμισης', 'Two taps on the photo': 'Δύο αγγίγματα στη φωτογραφία', 'Detection sensitivity': 'Ευαισθησία εντοπισμού', 'Fewer holes': 'Λιγότερες τρύπες', 'More holes': 'Περισσότερες τρύπες',
+  'This photo is of': 'Η φωτογραφία είναι από', 'a new card': 'νέο στόχο', 'the same card': 'τον ίδιο στόχο',
+  'Some holes overlap. The scan split them into separate shots; check their positions.': 'Κάποιες τρύπες επικαλύπτονται. Η σάρωση τις χώρισε σε ξεχωριστές βολές· έλεγξε τις θέσεις τους.',
+  'The photo has low contrast. For better results, put the card on a white sheet and photograph it in even light without flash glare.': 'Η φωτογραφία έχει χαμηλή αντίθεση. Βάλε τον στόχο πάνω σε λευκό χαρτί και φωτογράφισέ τον σε ομοιόμορφο φως χωρίς φλας.',
+  'The target is small in this photo. Move closer so the card fills most of the frame.': 'Ο στόχος είναι μικρός στη φωτογραφία. Πλησίασε ώστε να γεμίζει το μεγαλύτερο μέρος του κάδρου.',
+  // notebook
+  'Notebook': 'Σημειωματάριο', 'Technique, problems and maintenance': 'Τεχνική, προβλήματα και συντήρηση', 'New note': 'Νέα σημείωση', 'Technique or maintenance': 'Τεχνική ή συντήρηση',
+  'New problem': 'Νέο πρόβλημα', 'A mistake and its solution': 'Ένα λάθος και η λύση του', 'Unread': 'Αδιάβαστα', '★ Saved': '★ Αποθηκευμένα', 'Open problems': 'Ανοιχτά προβλήματα',
+  'Manual & maintenance': 'Εγχειρίδιο & συντήρηση', 'Your shooting notebook is empty.': 'Το σημειωματάριό σου είναι άδειο.',
+  'Search notes and solutions': 'Αναζήτηση σημειώσεων και λύσεων', 'Search notes': 'Αναζήτηση σημειώσεων', 'Category': 'Κατηγορία',
+  'Technique note': 'Σημείωση τεχνικής', 'Sights & aiming': 'Σκόπευση', 'Stability & hold': 'Σταθερότητα & κράτημα', 'Position & stance': 'Θέση & στάση', 'Grip': 'Λαβή',
+  'Breathing': 'Αναπνοή', 'Mental & routine': 'Ψυχολογία & ρουτίνα', 'Shot routine': 'Ρουτίνα βολής', 'Training plans': 'Προγράμματα προπόνησης', 'Warm-up & fitness': 'Ζέσταμα & φυσική κατάσταση',
+  'Maintenance': 'Συντήρηση', 'Problem': 'Πρόβλημα', 'Note': 'Σημείωση', 'Delete note': 'Διαγραφή σημείωσης', 'Back to notebook': 'Πίσω στο σημειωματάριο',
+  'Title, e.g. Trigger pre-travel': 'Τίτλος, π.χ. Προδιαδρομή σκανδάλης', 'Write what you learned or want to remember.': 'Γράψε τι έμαθες ή τι θέλεις να θυμάσαι.',
+  'Open problem': 'Ανοιχτό πρόβλημα', 'What happens': 'Τι συμβαίνει', 'Solution': 'Λύση', 'Still a problem': 'Ακόμα πρόβλημα', 'Solved': 'Λύθηκε', 'History': 'Ιστορικό',
+  'Not linked to any session yet. In a session, tap this problem under “Problems in this session” when it happens.': 'Δεν έχει συνδεθεί ακόμα με συνεδρία. Σε μια συνεδρία, άγγιξε το πρόβλημα κάτω από «Προβλήματα σε αυτή τη συνεδρία» όταν συμβεί.',
+  'Delete problem': 'Διαγραφή προβλήματος', 'Problem, e.g. Shots pulled low-left': 'Πρόβλημα, π.χ. Βολές κάτω αριστερά',
+  'Describe the mistake: when it happens, where the shots go, how it feels.': 'Περίγραψε το λάθος: πότε συμβαίνει, πού πάνε οι βολές, πώς το νιώθεις.',
+  'What fixed it, or what you are trying. Leave empty if you haven’t found one yet.': 'Τι το διόρθωσε ή τι δοκιμάζεις. Άφησέ το κενό αν δεν έχεις βρει ακόμα.',
+  'Use': 'Χρησιμοποίησε', 'Today’s read': 'Το σημερινό ανάγνωσμα', 'Edit note': 'Επεξεργασία', 'Up next': 'Επόμενο', '✓ Finished. Nice.': '✓ Τελείωσε. Μπράβο.',
+  // train
+  'Routines, drills and match practice': 'Ρουτίνες, ασκήσεις και προσομοίωση αγώνα', 'Match simulator': 'Προσομοιωτής αγώνα', 'Real match clock, series and pace': 'Πραγματικό ρολόι αγώνα, σειρές και ρυθμός',
+  'Hold timer': 'Χρονόμετρο κρατήματος', '15 × 15 s, alternate arms': '15 × 15 δλ, εναλλάξ χέρια', 'Complete sessions, step by step. Tap one to see the plan, then start it.': 'Ολοκληρωμένες προπονήσεις, βήμα βήμα. Άγγιξε μία για να δεις το πλάνο και ξεκίνα.',
+  'At home (dry fire)': 'Στο σπίτι (ξηρές βολές)', 'At the range': 'Στο σκοπευτήριο', 'Physical': 'Φυσική κατάσταση', 'Mental & competition prep': 'Ψυχολογία & προετοιμασία αγώνα',
+  'Home dry-fire workout': 'Ξηρή προπόνηση στο σπίτι', 'Pre-shooting warm-up': 'Ζέσταμα πριν τη βολή', 'Holding, grip and trigger': 'Κράτημα, λαβή και σκανδάλη', 'Dry focus day': 'Μέρα συγκέντρωσης (ξηρή)',
+  'First precision programme': 'Πρώτο πρόγραμμα ακριβείας', 'Alignment and clicks': 'Ευθυγράμμιση και κλικ', 'Position day': 'Μέρα θέσης', 'Rhythm and breathing day': 'Μέρα ρυθμού και αναπνοής',
+  'Start and endurance day': 'Μέρα εκκίνησης και αντοχής', 'Shooter’s strength circuit': 'Κύκλωμα δύναμης σκοπευτή', 'Shoulder and back mobility': 'Κινητικότητα ώμων και πλάτης', 'Feet and balance': 'Πέλματα και ισορροπία',
+  'Match endurance': 'Αντοχή αγώνα', 'Gym: upper body': 'Γυμναστήριο: άνω κορμός', 'Gym: lower body': 'Γυμναστήριο: κάτω κορμός', 'Relaxation and rehearsal': 'Χαλάρωση και νοερή πρόβα', 'Competition rehearsal': 'Πρόβα αγώνα',
+  'Checklists': 'Λίστες ελέγχου', 'Warm-up': 'Ζέσταμα', 'Match bag': 'Τσάντα αγώνα', 'New checklist': 'Νέα λίστα', 'New drill': 'Νέα άσκηση', 'Search drills': 'Αναζήτηση ασκήσεων',
+  'Holding & stability': 'Κράτημα & σταθερότητα', 'Trigger & follow-through': 'Σκανδάλη & ολοκλήρωση βολής', 'Sight alignment & aiming': 'Ευθυγράμμιση & σκόπευση', 'Position & grip': 'Θέση & λαβή',
+  'Breathing & rhythm': 'Αναπνοή & ρυθμός', 'Mental & relaxation': 'Ψυχολογία & χαλάρωση', 'Match & pressure': 'Αγώνας & πίεση', 'Endurance': 'Αντοχή', 'Strength & fitness': 'Δύναμη & φυσική κατάσταση', 'Warm-up & routine': 'Ζέσταμα & ρουτίνα',
+  'Pistol & equipment': 'Πιστόλι & εξοπλισμός', 'O-ring grease (every 1000 shots)': 'Γράσο στα O-ring (κάθε 1000 βολές)', 'not recorded yet': 'δεν έχει καταγραφεί', 'Last cylinder refill': 'Τελευταίο γέμισμα φιάλης',
+  'Cylinder must be retired': 'Η φιάλη πρέπει να αποσυρθεί', 'Pellets I use now': 'Βλήματα που χρησιμοποιώ', 'Cylinder disposal date': 'Ημερομηνία απόσυρσης φιάλης', 'Brand, type, batch': 'Μάρκα, τύπος, παρτίδα',
+  'New sessions record the pellets you set here. The disposal date is printed on the cylinder (10 years after production).': 'Οι νέες συνεδρίες καταγράφουν τα βλήματα που ορίζεις εδώ. Η ημερομηνία απόσυρσης είναι τυπωμένη στη φιάλη (10 χρόνια μετά την παραγωγή).',
+  'Greased O-rings': 'Γράσο στα O-ring', 'Refilled cylinder': 'Γέμισμα φιάλης', 'Cleaned barrel': 'Καθαρισμός κάννης',
+  'Start training': 'Έναρξη προπόνησης', 'How to do it': 'Πώς γίνεται', 'Stretching': 'Διατάσεις', 'Background from the article': 'Υπόβαθρο από το άρθρο',
+  'Holds': 'Κρατήματα', 'Hold (s)': 'Κράτημα (δλ)', 'Rest (s)': 'Ξεκούραση (δλ)', 'A beep starts each hold and each rest. Holds alternate right and left arm. Keep the screen on.': 'Ένα μπιπ ξεκινά κάθε κράτημα και κάθε ξεκούραση. Τα κρατήματα εναλλάσσονται δεξί και αριστερό χέρι. Κράτα την οθόνη ανοιχτή.',
+  'Drill': 'Άσκηση', 'Dry fire': 'Ξηρές βολές', 'Live fire': 'Πραγματικές βολές', 'Fitness': 'Φυσική κατάσταση', 'Trains': 'Εξασκεί',
+  'Target average per shot (live, optional)': 'Στόχος μ.ο. ανά βολή (πραγματικές, προαιρετικά)', 'Delete drill': 'Διαγραφή άσκησης', 'Drill name': 'Όνομα άσκησης',
+  'Edit checklist': 'Επεξεργασία λίστας', 'Steps, one per line': 'Βήματα, ένα ανά γραμμή', 'Delete checklist': 'Διαγραφή λίστας', 'Checklist name': 'Όνομα λίστας', 'Finish': 'Τέλος', 'Untick all': 'Ξετσέκαρε όλα',
+  'To add a timer to a step, write for example “(timer 15x15s)” for 15 holds of 15 seconds.': 'Για χρονόμετρο σε ένα βήμα, γράψε π.χ. «(timer 15x15s)» για 15 κρατήματα των 15 δευτερολέπτων.',
+  'Drill done': 'Η άσκηση ολοκληρώθηκε', 'Checklist done': 'Η λίστα ολοκληρώθηκε', 'Training complete': 'Η προπόνηση ολοκληρώθηκε', 'Logged for today': 'Καταγράφηκε για σήμερα',
+  // simulator
+  'Shoot a practice match': 'Ρίξε έναν αγώνα προπόνησης', 'Shot': 'Βολή', 'Targets': 'Στόχοι', 'Electronic': 'Ηλεκτρονικοί', 'Paper (more time)': 'Χάρτινοι (περισσότερος χρόνος)',
+  'Preparation': 'Προετοιμασία', '15 min with sighters': '15 λεπτά με δοκιμαστικές', 'Skip, start the match': 'Παράλειψη, έναρξη αγώνα', 'Preparation & sighters': 'Προετοιμασία & δοκιμαστικές',
+  '+1 sighter': '+1 δοκιμαστική', 'Start match': 'Έναρξη αγώνα', 'Stop simulation': 'Διακοπή προσομοίωσης', 'Match time left': 'Υπόλοιπος χρόνος αγώνα', 'Pause clock': 'Παύση ρολογιού',
+  'End early and save': 'Πρόωρο τέλος και αποθήκευση', 'Finish and save': 'Τέλος και αποθήκευση', 'Stop without saving': 'Διακοπή χωρίς αποθήκευση', 'Stop and throw away this simulation?': 'Διακοπή και απόρριψη αυτής της προσομοίωσης;',
+  'Runs the real match clock: 15 minutes of preparation and sighters, then the match time. Tap': 'Τρέχει το πραγματικό ρολόι αγώνα: 15 λεπτά προετοιμασία και δοκιμαστικές, μετά ο χρόνος αγώνα. Πάτα',
+  'after every competition shot and enter each series score. You see whether you are ahead of or behind the pace.': 'μετά από κάθε βολή αγώνα και γράψε το σκορ κάθε σειράς. Βλέπεις αν είσαι μπροστά ή πίσω από τον ρυθμό.',
+  'Enter the series score, 0 to 100.': 'Γράψε το σκορ της σειράς, 0 έως 100.',
+  // progress
+  'Average points per shot': 'Μέσοι πόντοι ανά βολή', 'Goals': 'Στόχοι', 'Set a goal': 'Όρισε στόχο', 'Match score (average of last 5, scaled to 60 shots)': 'Σκορ αγώνα (μ.ο. τελευταίων 5, σε 60 βολές)',
+  'Practice average per shot (last 5 practices)': 'Μ.ο. ανά βολή προπόνησης (τελευταίες 5)', 'Inner tens per match (last 5)': 'Εσωτερικά δεκάρια ανά αγώνα (τελευταίοι 5)',
+  'No inner tens recorded': 'Δεν έχουν καταγραφεί εσωτερικά δεκάρια', 'No matches yet': 'Κανένας αγώνας ακόμα', 'No practices with shots yet': 'Καμία προπόνηση με βολές ακόμα',
+  'Weekly streak': 'Εβδομαδιαίο σερί', 'Practice · average per shot': 'Προπόνηση · μ.ο. ανά βολή', 'Competitions · final score per shot': 'Αγώνες · τελικό σκορ ανά βολή',
+  'Season': 'Σεζόν', 'matches': 'αγώνες', 'best': 'καλύτερο', 'average': 'μέσος όρος', 'first → last': 'πρώτος → τελευταίος',
+  'Scores are scaled to 60 shots. A filled dot is a season best at the time.': 'Τα σκορ είναι σε αναγωγή 60 βολών. Γεμάτη κουκκίδα σημαίνει ρεκόρ σεζόν εκείνη τη στιγμή.',
+  'Compared with the field': 'Σε σύγκριση με τους άλλους', 'Me': 'Εγώ', 'Gap': 'Διαφορά', 'Average gap to the winner:': 'Μέση διαφορά από τον νικητή:', 'points.': 'πόντοι.',
+  'Where your shots land': 'Πού πέφτουν οι βολές σου', '4 weeks': '4 εβδομάδες', '3 months': '3 μήνες', 'All time': 'Από την αρχή', 'Period': 'Περίοδος',
+  'No practice shots in this period.': 'Καμία βολή προπόνησης σε αυτή την περίοδο.', 'Matches': 'Αγώνες', 'Streak': 'Σερί', 'Reading': 'Διάβασμα',
+  'Practice average per shot over time': 'Μ.ο. προπόνησης ανά βολή στον χρόνο', 'Competition score per shot over time': 'Σκορ αγώνα ανά βολή στον χρόνο',
+  'Your progress appears here once you have practices with at least 5 shots or competitions with a final score.': 'Η πρόοδός σου εμφανίζεται εδώ μόλις έχεις προπονήσεις με τουλάχιστον 5 βολές ή αγώνες με τελικό σκορ.',
+  // data
+  'Backup, export and scanning tips': 'Αντίγραφα, εξαγωγή και συμβουλές σάρωσης', 'Backup': 'Αντίγραφο ασφαλείας', 'never': 'ποτέ',
+  'Your sessions are saved on this phone, inside this app. Export a backup now and then (for example to Google Drive or Files) so you can restore them if you change phone.': 'Οι συνεδρίες σου αποθηκεύονται σε αυτό το κινητό, μέσα στην εφαρμογή. Κάνε κάθε τόσο αντίγραφο (π.χ. στο Google Drive ή στα Αρχεία) για να τις επαναφέρεις αν αλλάξεις κινητό.',
+  'Export backup (.json)': 'Εξαγωγή αντιγράφου (.json)', 'Sessions (.csv)': 'Συνεδρίες (.csv)', 'All shots (.csv)': 'Όλες οι βολές (.csv)', 'Import backup file': 'Εισαγωγή αρχείου αντιγράφου', 'Paste backup text': 'Επικόλληση κειμένου αντιγράφου',
+  'Remind me to back up': 'Υπενθύμιση αντιγράφου', 'After every competition, and weekly': 'Μετά από κάθε αγώνα και κάθε εβδομάδα', 'Every 3 days': 'Κάθε 3 μέρες', 'Every week': 'Κάθε εβδομάδα', 'Every 2 weeks': 'Κάθε 2 εβδομάδες', 'Never': 'Ποτέ',
+  'Getting a good scan': 'Για καλή σάρωση', 'How scores are worked out': 'Πώς υπολογίζονται τα σκορ', 'Add a task': 'Προσθήκη ερώτησης',
+  'The questions you answer after each shot. Change the wording or add your own (up to 6).': 'Οι ερωτήσεις που απαντάς μετά από κάθε βολή. Άλλαξε τη διατύπωση ή πρόσθεσε δικές σου (έως 6).',
+  'Lay the card flat on a plain white sheet, or hold it against a window so the holes light up.': 'Άπλωσε τον στόχο πάνω σε λευκό χαρτί ή κράτησέ τον σε παράθυρο ώστε να φωτίζονται οι τρύπες.',
+  'Hold the phone straight above the card, parallel to it. Angled photos distort the rings.': 'Κράτα το κινητό ακριβώς πάνω από τον στόχο, παράλληλα. Οι λοξές φωτογραφίες παραμορφώνουν τους κύκλους.',
+  'Fill most of the frame with the card. Avoid flash glare on the black.': 'Ο στόχος να γεμίζει το μεγαλύτερο μέρος του κάδρου. Απόφυγε αντανάκλαση φλας στο μαύρο.',
+  'Scan after any number of shots. Choose “same card” and only the new holes are added.': 'Σάρωσε μετά από όσες βολές θέλεις. Διάλεξε «τον ίδιο στόχο» και προστίθενται μόνο οι νέες τρύπες.',
+  'Always check the result. Overlapping holes and holes on the edge of the black are the hardest to read.': 'Έλεγχε πάντα το αποτέλεσμα. Οι επικαλυπτόμενες τρύπες και αυτές στην άκρη του μαύρου διαβάζονται πιο δύσκολα.',
+  'Photo scores are for training. Official paper results are decided with a scoring gauge.': 'Τα σκορ από φωτογραφία είναι για προπόνηση. Τα επίσημα αποτελέσματα κρίνονται με μετρητή (gauge).',
+  'Paste the backup text you copied from the old app.': 'Επικόλλησε το κείμενο αντιγράφου από την παλιά εφαρμογή.', 'Language': 'Γλώσσα', 'Appearance': 'Εμφάνιση',
+  'Language and look': 'Γλώσσα και εμφάνιση', 'Same as phone': 'Όπως το κινητό', 'Light': 'Ανοιχτό', 'Dark': 'Σκούρο',
+  'Balance, grip feel and trigger': 'Ισορροπία, αίσθηση λαβής και σκανδάλη', 'Ready body and mind before shooting': 'Έτοιμο σώμα και μυαλό πριν τη βολή',
+  'Holding, grip, trigger and wrist': 'Κράτημα, λαβή, σκανδάλη και καρπός', 'Focus, active aiming, feeling for position': 'Συγκέντρωση, ενεργή σκόπευση, αίσθηση θέσης',
+  'Feel, level sights, recovery after a bad shot, holding': 'Αίσθηση, ίσια σκοπευτικά, επαναφορά μετά από κακή βολή, κράτημα', 'Sight alignment, sight adjustment, position': 'Ευθυγράμμιση, ρύθμιση σκοπευτικών, θέση',
+  'Setting up and feeling the position': 'Στήσιμο και αίσθηση της θέσης', 'Rhythm, breathing, follow-through': 'Ρυθμός, αναπνοή, ολοκλήρωση βολής', 'Strong start of a match, lasting to the end': 'Δυνατό ξεκίνημα αγώνα, ως το τέλος',
+  'Core, shoulders and stamina': 'Κορμός, ώμοι και αντοχή', 'Shoulder health and posture': 'Υγεία ώμων και στάση σώματος', 'Balance and posture': 'Ισορροπία και στάση σώματος',
+  'Raising the pistol through a whole match': 'Ανύψωση του πιστολιού σε όλο τον αγώνα', 'Upper-body strength': 'Δύναμη άνω κορμού', 'Lower-body strength and core': 'Δύναμη κάτω κορμού και κορμός',
+  'Calm body, clear image of the shot': 'Ήρεμο σώμα, καθαρή εικόνα της βολής', 'Performing under pressure, following a plan': 'Απόδοση υπό πίεση, με σχέδιο',
+  'for what you learn about technique: trigger, sights, hold, stance, grip, and pistol maintenance.': 'για ό,τι μαθαίνεις στην τεχνική: σκανδάλη, σκοπευτικά, κράτημα, στάση, λαβή και συντήρηση πιστολιού.',
+  'when something goes wrong. Write what happened, and the solution when you find it. Open problems stay on your list until you mark them solved.': 'όταν κάτι πάει στραβά. Γράψε τι έγινε και τη λύση όταν τη βρεις. Τα ανοιχτά προβλήματα μένουν στη λίστα μέχρι να τα σημειώσεις λυμένα.',
+  'Later, search for a word like “trigger” or “jerk” and the solution you found shows up.': 'Αργότερα, ψάξε μια λέξη όπως «σκανδάλη» και εμφανίζεται η λύση που βρήκες.',
+  'Drill name': 'Όνομα άσκησης', 'Checklist name': 'Όνομα λίστας', 'centred': 'στο κέντρο', 'English': 'English',
+  'sessions,': 'συνεδρίες,', 'session,': 'συνεδρία,', 'shots,': 'βολές,', 'notes. Last backup:': 'σημειώσεις. Τελευταίο αντίγραφο:', 'note. Last backup:': 'σημείωση. Τελευταίο αντίγραφο:',
+  'Each shot is stored as its position in millimetres from the centre. Scores follow the ISSF paper-target rule: a pellet scores a ring when its edge touches the ring line, so with a 4.5 mm pellet a shot is a': 'Κάθε βολή αποθηκεύεται ως θέση σε χιλιοστά από το κέντρο. Τα σκορ ακολουθούν τον κανόνα ISSF για χάρτινο στόχο: το βλήμα παίρνει έναν κύκλο όταν η άκρη του αγγίζει τη γραμμή, άρα με βλήμα 4,5 mm μια βολή είναι',
+  'when its centre is within': 'όταν το κέντρο της είναι μέσα σε', 'of the centre, a': 'από το κέντρο,', 'within': 'μέσα σε', ', and so on in 8 mm steps out to': ', και ούτω καθεξής ανά 8 mm έως το', 'at': 'στα',
+  'An inner ten (marked': 'Ένα εσωτερικό δεκάρι (σημειώνεται', ') is within': ') είναι μέσα σε', '. Decimal scores split each ring into ten 0.8 mm bands, up to': '. Τα δεκαδικά σκορ χωρίζουν κάθε κύκλο σε δέκα ζώνες των 0,8 mm, έως',
+  'Rest · next right': 'Ξεκούραση · επόμενο δεξί', 'Rest · next left': 'Ξεκούραση · επόμενο αριστερό', 'Right arm': 'Δεξί χέρι', 'Left arm': 'Αριστερό χέρι', 'Rest': 'Ξεκούραση', 'Work': 'Δουλειά',
+  'Source:': 'Πηγή:', 'not marked': 'χωρίς σήμανση', 'yes': 'ναι', 'no': 'όχι', 'uncertain': 'αβέβαιο',
+  // toasts
+  'Copied': 'Αντιγράφηκε', 'Deleted': 'Διαγράφηκε', 'Saved': 'Αποθηκεύτηκε', 'Session deleted': 'Η συνεδρία διαγράφηκε', 'Linked to this session': 'Συνδέθηκε με αυτή τη συνεδρία',
+  'That is not an Air Pistol Log backup.': 'Αυτό δεν είναι αντίγραφο του Air Pistol Log.', 'Nothing new in that file': 'Τίποτα καινούργιο σε αυτό το αρχείο', 'Text selected. Copy it from the menu.': 'Το κείμενο επιλέχθηκε. Αντίγραψέ το από το μενού.',
+};
+const EL_RX = [
+  [/^(\d+) shots?$/, (m, n) => `${n} βολ${n === '1' ? 'ή' : 'ές'}`],
+  [/^(\d+) steps?$/, (m, n) => n === '1' ? '1 βήμα' : `${n} βήματα`],
+  [/^(\d+)\/(\d+) steps$/, '$1/$2 βήματα'],
+  [/^(\d+) min$/, '$1 λεπτά'], [/^(\d+) rounds?$/, '$1 γύροι'], [/^(\d+) holds?$/, '$1 κρατήματα'], [/^(\d+) raises$/, '$1 ανυψώσεις'], [/^(\d+) sets?$/, '$1 σετ'], [/^(\d+) exercises$/, '$1 ασκήσεις'],
+  [/^(\d+) sessions$/, '$1 συνεδρίες'], [/^First session$/, 'Πρώτη συνεδρία'], [/^([\d,]+) shots$/, '$1 βολές'], [/^First (\d+)\+ match$/, 'Πρώτος αγώνας $1+'],
+  [/^(\d+) weeks in a row$/, '$1 εβδομάδες στη σειρά'], [/^First inner ten$/, 'Πρώτο εσωτερικό δεκάρι'], [/^(\d+) inner tens$/, '$1 εσωτερικά δεκάρια'], [/^(\d+) notes read$/, '$1 σημειώσεις διαβασμένες'],
+  [/^([★☆]) (.+)$/, (m, a, b) => a + ' ' + (trText(b) ?? b)],
+  [/^Milestones · (\d+) of (\d+)$/, 'Ορόσημα · $1 από $2'], [/^Trainings · (\d+)$/, 'Προπονήσεις · $1'], [/^Drills · (\d+)$/, 'Ασκήσεις · $1'],
+  [/^of (\d+)$/, 'από $1'], [/^(-?\d+) to the winner$/, '$1 από τον νικητή'], [/^Week of (.+)$/, 'Εβδομάδα $1'], [/^Series (\d+) score$/, 'Σκορ σειράς $1'],
+  [/^Hold (\d+) of (\d+)$/, 'Κράτημα $1 από $2'], [/^(\d+) sighters?$/, '$1 δοκιμαστικές'], [/^(\d+)-shot match$/, 'Αγώνας $1 βολών'],
+  [/^Session done · (.+)$/, 'Τέλος συνεδρίας · $1'], [/^(\d+) shots · ([\d.]+) a shot$/, '$1 βολές · $2 ανά βολή'], [/^shots (\d+)–(\d+)$/, 'βολές $1–$2'], [/^usual ([\d.]+)$/, 'συνήθως $1'],
+  [/^About (\d+) points above your recent level over 60 shots\.$/, 'Περίπου $1 πόντους πάνω από το πρόσφατο επίπεδό σου σε 60 βολές.'],
+  [/^About (\d+) points below your recent level\. One session is one session\.$/, 'Περίπου $1 πόντους κάτω από το πρόσφατο επίπεδό σου. Μία συνεδρία είναι μόνο μία.'],
+  [/^\(vs\. your last (\d+) practices\)$/, '(σε σχέση με τις τελευταίες $1 προπονήσεις)'],
+  [/^New personal best: (.+)$/, (m, a) => 'Νέο ατομικό ρεκόρ: ' + a.replace('best match', 'καλύτερος αγώνας').replace('best series', 'καλύτερη σειρά').replace('best practice', 'καλύτερη προπόνηση').replace('tightest group', 'πιο σφιχτή ομάδα')],
+  [/^, (best match|best series|best practice|tightest group)$/, (m, a) => ', ' + {'best match': 'καλύτερος αγώνας', 'best series': 'καλύτερη σειρά', 'best practice': 'καλύτερη προπόνηση', 'tightest group': 'πιο σφιχτή ομάδα'}[a]],
+  [/^Best: (\d+) weeks$/, 'Ρεκόρ: $1 εβδομάδες'], [/^(\d+) practice shots\. The glow is where they cluster; the green cross is the centre of the group(.*)$/, (m, n, rest) => `${n} βολές προπόνησης. Η λάμψη δείχνει πού συγκεντρώνονται· ο πράσινος σταυρός είναι το κέντρο της ομάδας${rest.replace(/, ([\d.]+) mm from the middle\./, ', $1 mm από το κέντρο.').replace(/^\.$/, '.')}`],
+  [/^All practice shots · (\d+)$/, 'Όλες οι βολές προπόνησης · $1'], [/^Last backup (.+)\.$/, 'Τελευταίο αντίγραφο $1.'],
+  [/^Imported (.+)$/, (m, a) => 'Εισήχθησαν ' + a.replace(/sessions?/, 'συνεδρίες').replace(/notes?/, 'σημειώσεις').replace(/drills?/, 'ασκήσεις')],
+  [/^Added (\d+) shots?$/, 'Προστέθηκαν $1 βολές'], [/^Winner$/, 'Νικητής'], [/^Final (.+)$/, 'Τελικός $1'], [/^Task (\d+)$/, 'Ερώτηση $1'], [/^Remove task (\d+)$/, 'Αφαίρεση ερώτησης $1'],
+  [/^(\d+): (\d+) shots$/, '$1: $2 βολές'], [/^(\d+) open problems? in your notebook$/, '$1 ανοιχτά προβλήματα στο σημειωματάριο'],
+  [/^Written (.+)\. Saved automatically\.$/, 'Γράφτηκε $1. Αποθηκεύεται αυτόματα.'], [/^Today’s read · (\d+) min$/, 'Σημερινό ανάγνωσμα · $1 λεπτά'],
+  [/^(\d+) min read$/, '$1 λεπτά ανάγνωση'],
+  [/^(\d+)\/(\d+) shots · (.+)$/, (m, a, b, r) => `${a}/${b} βολές · ` + r.replace('on pace', 'στον ρυθμό').replace(/ahead/, 'μπροστά').replace(/behind/, 'πίσω').replace(/per shot left/, 'ανά βολή απομένει')],
+  [/^series (\d+) · shot (\d+) of (\d+)$/, 'σειρά $1 · βολή $2 από $3'], [/^Shot (\d+)$/, 'Βολή $1'],
+  [/^Shot (\d+), (.+): (not marked|yes|no|uncertain)$/, (m, n, q, a) => `Βολή ${n}, ${EL[q] || q}: ${EL[a]}`],
+  [/^Goal: (.+)$/, (m, a) => 'Στόχος: ' + a], [/^Overall group centre: (.+)$/, (m, a) => 'Κέντρο όλων των βολών: ' + a.replace('centred', 'στο κέντρο').replace(/ mm at (\d+) o’clock/, ' mm στις $1').replace('Mean radius', 'Μέση ακτίνα').replace('Inner tens', 'Εσωτερικά δεκάρια')],
+  [/^([\d.]+) mm at (\d+) o’clock$/, '$1 mm στις $2'],
+  [/^Home$/, 'Σπίτι'], [/^Range$/, 'Σκοπευτήριο'], [/^Gym$/, 'Γυμναστήριο'], [/^Home or range$/, 'Σπίτι ή σκοπευτήριο'], [/^Home, on a day without shooting$/, 'Σπίτι, μέρα χωρίς βολή'],
+  [/^(\d+) feet$/, '$1 πόδια'], [/^(\d+) sh$/, '$1 βολ.'], [/^S(\d+)$/, 'Σ$1'],
+];
+const LANG = () => (S.settings && S.settings.lang) || 'en';
+const LOC = () => LANG() === 'el' ? 'el-GR' : undefined;
+function trText(k){
+  if (Object.prototype.hasOwnProperty.call(EL, k)) return EL[k];
+  for (const [r, f] of EL_RX){ if (r.test(k)) return k.replace(r, f); }
+  if (k.includes(' · ')){ let hit = false; const out = k.split(' · ').map(p => { const v = EL[p] ?? (() => { for (const [r, f] of EL_RX) if (r.test(p)) return p.replace(r, f); return null; })(); if (v != null){ hit = true; return v; } return p; }); if (hit) return out.join(' · '); }
+  return null;
+}
+function trStr(str){ const k = str.trim(); if (!k || !/[A-Za-z]/.test(k)) return null; const v = trText(k); return v == null || v === k ? null : str.replace(k, v); }
+const I18N_SKIP = '.art, textarea, input, [contenteditable], .titlein, .noi18n, .stepbody, script, style';
+function translateNode(root){
+  if (LANG() !== 'el' || !root) return;
+  if (root.nodeType === 3){ const p = root.parentElement; if (p && !p.closest(I18N_SKIP)){ const v = trStr(root.nodeValue); if (v != null) root.nodeValue = v; } return; }
+  if (root.nodeType !== 1) return;
+  if (root.closest(I18N_SKIP)){ if (root.matches('input,textarea') && !root.closest('.art')) for (const a of ['placeholder', 'aria-label', 'title']){ const v0 = root.getAttribute(a); if (v0){ const v = trStr(v0); if (v != null) root.setAttribute(a, v); } } return; }
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {acceptNode: n => n.nodeType === 1 && n.matches(I18N_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const els = [root]; let n;
+  while ((n = w.nextNode())){ if (n.nodeType === 3){ const v = trStr(n.nodeValue); if (v != null) n.nodeValue = v; } else els.push(n); }
+  const attrs = e => { if (e.closest('.art')) return; for (const a of ['placeholder', 'aria-label', 'title']){ const v0 = e.getAttribute(a); if (v0){ const v = trStr(v0); if (v != null) e.setAttribute(a, v); } } };
+  if (root.matches('[placeholder],[aria-label],[title]')) attrs(root);
+  root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(attrs);
+}
+function applyTheme(){ const t = S.settings.theme; if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#1C2336'; }
+let i18nObs = null;
+function applyLang(){
+  document.documentElement.lang = LANG() === 'el' ? 'el' : 'en';
+  if (LANG() === 'el' && !i18nObs){
+    i18nObs = new MutationObserver(ms => { for (const m of ms){ if (m.type === 'characterData') translateNode(m.target); else m.addedNodes.forEach(translateNode); } });
+    i18nObs.observe(document.body, {childList: true, subtree: true, characterData: true});
+    translateNode(document.body);
+  } else if (LANG() !== 'el' && i18nObs){ i18nObs.disconnect(); i18nObs = null; location.reload(); }
+}
+
 // ---------- UI ----------
 const ICON = {
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg>',
@@ -1144,7 +1369,7 @@ function streakStrip(){
 function pbBadges(compact){
   const pb = personalBests(), ks = Object.keys(PB_INFO).filter(k => pb[k]); if (!ks.length) return '';
   return `<div class="pbs${compact ? ' compact' : ''}">${ks.map(k => { const [l, f, sub] = PB_INFO[k], p = pb[k];
-    return `<button class="pb" data-open="${p.s.id}"><span class="medal" aria-hidden="true">${MEDAL}</span><span class="pl">${l}</span><b>${f(p.v)}</b><span class="ps">${(() => { const d = p.s.date ? new Date(p.s.date + 'T12:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : ''; return esc(compact ? d : sub + ' · ' + d); })()}</span></button>`; }).join('')}</div>`;
+    return `<button class="pb" data-open="${p.s.id}"><span class="medal" aria-hidden="true">${MEDAL}</span><span class="pl">${l}</span><b>${f(p.v)}</b><span class="ps">${(() => { const d = p.s.date ? new Date(p.s.date + 'T12:00').toLocaleDateString(LOC(), {day: 'numeric', month: 'short', year: 'numeric'}) : ''; return esc(compact ? d : sub + ' · ' + d); })()}</span></button>`; }).join('')}</div>`;
 }
 const MEDAL = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 2h4l1 5-3 2zM17 2h-4l-1 5 3 2z" fill="var(--accent)" opacity=".75"/><circle cx="12" cy="15" r="6.5" fill="#E2B33C" stroke="#9C7414" stroke-width="1"/><circle cx="12" cy="15" r="3.6" fill="none" stroke="#9C7414" stroke-width=".9"/></svg>';
 function milestoneSection(){
@@ -1199,7 +1424,7 @@ function seasonTimeline(){
   let runBest = -1;
   const items = list.map((s, i) => {
     const F = compFacts(s), v = per[i], sb = v > runBest; if (sb) runBest = v;
-    const dd = new Date(s.date + 'T12:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+    const dd = new Date(s.date + 'T12:00').toLocaleDateString(LOC(), {day: 'numeric', month: 'short'});
     return `<li><button data-open="${s.id}" class="tl-i${pbm && pbm.s.id === s.id ? ' tlpb' : ''}">
       <span class="tl-d">${esc(dd)}</span><span class="tl-dot${sb ? ' up' : ''}"></span>
       <span class="tl-b"><span class="tl-t">${esc(s.comp.event || s.title || 'Competition')}</span>
@@ -1228,17 +1453,17 @@ function renderHome(app){
   const best = comps.length ? comps.reduce((a, s) => Math.max(a, parseFloat(s.comp.finalScore) / s.comp.format), 0) : null;
   let rows = '', lastMonth = '';
   for (const s of list){
-    const mo = s.date ? new Date(s.date + 'T12:00').toLocaleDateString(undefined, {month: 'long', year: 'numeric'}) : '';
+    const mo = s.date ? new Date(s.date + 'T12:00').toLocaleDateString(LOC(), {month: 'long', year: 'numeric'}) : '';
     if (mo !== lastMonth){ rows += `<div class="month">${esc(mo)}</div>`; lastMonth = mo; }
     const sc = sessionScore(s), title = s.type === 'competition' ? (s.comp?.event || s.title || 'Competition') : (s.title || 'Practice');
-    const d = s.date ? new Date(s.date + 'T12:00').toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'}) : '';
+    const d = s.date ? new Date(s.date + 'T12:00').toLocaleDateString(LOC(), {weekday: 'short', day: 'numeric', month: 'short'}) : '';
     if (s.type === 'competition' && !s.example){ rows += compSheet(s, title, d); continue; }
     rows += `<button class="item" data-open="${s.id}"><span class="tag ${s.type === 'competition' ? 'c' : ''}">${s.type === 'competition' ? 'C' : 'P'}</span>
       <span style="min-width:0"><div class="t">${esc(title)}${s.example ? '<span class="ex">Example</span>' : ''}</div><div class="m">${esc(d)}${s.location || s.comp?.venue ? ' · ' + esc(s.comp?.venue || s.location) : ''}</div></span>
       <span class="sc"><b>${esc(sc.main)}</b><span>${esc(sc.sub)}</span></span></button>`;
   }
   app.innerHTML = `<div class="wrap">
-    <header class="top brand"><span class="mark" aria-hidden="true">${LOGO}</span><h1><span class="wm">Pistol<b>Log</b></span><small>Air pistol · 10 m · ISSF</small></h1>${storageChip()}</header>
+    <header class="top brand"><span class="mark" aria-hidden="true">${LOGO}</span><h1><span class="wm noi18n">Pistol<b>Log</b></span><small>Air pistol · 10 m · ISSF</small></h1>${storageChip()}</header>
     ${S.loadNote ? `<div class="warnbox" style="margin-bottom:12px">${esc(S.loadNote)}</div>` : ''}
     ${FIREBASE_CONFIG && cloud.ready && !cloud.user ? `<div class="warnbox row" style="margin-bottom:12px;justify-content:space-between"><span>Sign in with Google to save your sessions automatically.</span><button class="btn" data-act="signin">Sign in</button></div>` : ''}
     ${(() => { const due = backupDue(); if (due === null) return ''; return `<div class="warnbox row" style="margin-bottom:12px;justify-content:space-between"><span>${due ? `Last backup ${agoText(due)}.` : 'You haven’t made a backup yet.'} Save one to Google Drive so you don’t lose your sessions and notes.</span><button class="btn" data-act="backupnow">Back up now</button></div>`; })()}
@@ -1508,7 +1733,7 @@ function problemHistory(n){
   const lastD = hits[hits.length - 1].date, since = Math.floor((Date.now() - new Date(lastD + 'T12:00')) / 864e5);
   const after = n.solvedAt ? hits.filter(s => new Date(s.date + 'T23:59') > new Date(n.solvedAt)).length : null;
   return `<p><b>Seen in ${hits.length} session${hits.length > 1 ? 's' : ''}.</b> Last time ${since <= 0 ? 'today' : since === 1 ? 'yesterday' : `${since} days ago`}.${after != null ? ` ${after ? `Came back ${after}× after you marked it solved.` : 'Not seen since you marked it solved.'}` : ''}</p>
-    <div class="list">${hits.slice().reverse().map(s => `<button class="item" data-open="${s.id}"><span class="tag ${s.type === 'competition' ? 'c' : ''}">${s.type === 'competition' ? 'C' : 'P'}</span><span style="min-width:0"><div class="t">${esc(s.type === 'competition' ? (s.comp?.event || 'Competition') : (s.title || 'Practice'))}</div><div class="m">${esc(new Date(s.date + 'T12:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}))}</div></span><span class="sc"><b>${esc(sessionScore(s).main)}</b></span></button>`).join('')}</div>`;
+    <div class="list">${hits.slice().reverse().map(s => `<button class="item" data-open="${s.id}"><span class="tag ${s.type === 'competition' ? 'c' : ''}">${s.type === 'competition' ? 'C' : 'P'}</span><span style="min-width:0"><div class="t">${esc(s.type === 'competition' ? (s.comp?.event || 'Competition') : (s.title || 'Practice'))}</div><div class="m">${esc(new Date(s.date + 'T12:00').toLocaleDateString(LOC(), {day: 'numeric', month: 'short', year: 'numeric'}))}</div></span><span class="sc"><b>${esc(sessionScore(s).main)}</b></span></button>`).join('')}</div>`;
 }
 function ratingChart(){
   const ses = allSessions().slice().reverse().filter(s => s.ratings && Object.keys(s.ratings).length).slice(-20);
@@ -1523,7 +1748,7 @@ function ratingChart(){
     pts.forEach(p => { if (p) seg.push(p); else flush(); }); flush();
     pts.forEach(p => { if (p) g += `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${cols[ci]}"/>`; });
   });
-  const sd = d => new Date(d + 'T12:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+  const sd = d => new Date(d + 'T12:00').toLocaleDateString(LOC(), {day: 'numeric', month: 'short'});
   g += `<text x="${L}" y="${H - 6}">${esc(sd(ses[0].date))}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${esc(sd(ses[n - 1].date))}</text>`;
   const avg = (arr, k) => { const v = arr.map(s => s.ratings[k]).filter(x => x != null).map(Number); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   const last = ses.slice(-5), prev = ses.slice(-10, -5);
@@ -2067,7 +2292,7 @@ function newNote(kind){
   touchNote(n); S.curNote = n.id; S.view = 'note'; S.noteEdit = true; NB.confirmDel = false; render(); window.scrollTo(0, 0);
   setTimeout(() => $('#n_title')?.focus(), 50);
 }
-function shortDate(t){ return t ? new Date(t).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : ''; }
+function shortDate(t){ return t ? new Date(t).toLocaleDateString(LOC(), {day: 'numeric', month: 'short', year: 'numeric'}) : ''; }
 function snippet(t, n){ t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
 // Show the part of the text around the first search word, so the reason it matched is visible.
 function hitSnippet(text, q, n){
@@ -2486,6 +2711,8 @@ document.addEventListener('input', ev => {
   }
   if (el.id === 'drSearch'){ S.drQ = el.value; const ds = drills().map(d => { const done = allSessions().filter(s => s.drill === d.id); return {d, n: done.length, last: done[0]}; }); $('#drList').innerHTML = drillGroups(ds); return; }
   if (el.dataset.goal){ goals()[el.dataset.goal] = el.value; saveSettings(); return; }
+  if (el.dataset.lang){ S.settings.lang = el.value; saveSettings(); applyLang(); return; }
+  if (el.dataset.themesel){ S.settings.theme = el.value; saveSettings(); applyTheme(); return; }
   if (el.dataset.remind){ S.settings.remind = el.value; saveSettings(); toast('Saved'); return; }
   if (el.dataset.eq){ equip()[el.dataset.eq] = el.value; saveSettings(); return; }
   if (el.dataset.evdate || el.dataset.evnote){ const e = equip().events.find(x => x.id === (el.dataset.evdate || el.dataset.evnote)); if (e){ if (el.dataset.evdate){ if (el.value) e.date = el.value; } else e.note = el.value; saveSettings(); } return; }
@@ -2632,7 +2859,7 @@ function renderProgress(app){
   const ses = allSessions().slice().reverse();
   const prac = ses.filter(s => s.type === 'practice' && s.shots.length >= 5).slice(-30);
   const comps = ses.filter(s => s.type === 'competition' && !isNaN(parseFloat(s.comp?.finalScore))).slice(-30);
-  const shortD = d => new Date(d + 'T12:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+  const shortD = d => new Date(d + 'T12:00').toLocaleDateString(LOC(), {day: 'numeric', month: 'short'});
   const pPts = prac.map(s => { const st = groupStats(s.shots); return {y: st.avg, label: `${shortD(s.date)} · ${st.n} shots · ${fmt2(st.avg)}`}; });
   const cPts = comps.map(s => ({y: parseFloat(s.comp.finalScore) / s.comp.format, label: `${s.comp.event || 'Competition'} · ${s.comp.finalScore}/${s.comp.format * 10}`}));
   const allShots = ses.filter(s => s.type === 'practice').flatMap(s => s.shots);
@@ -2678,6 +2905,10 @@ function renderData(app){
   const n = Object.keys(S.sessions).length, shots = Object.values(S.sessions).reduce((a, s) => a + s.shots.length, 0), nNotes = Object.keys(S.notes).length;
   app.innerHTML = `<div class="wrap"><header class="top"><h1>Data<small>Backup, export and scanning tips</small></h1>${storageChip()}</header>
     ${FIREBASE_CONFIG ? `<div class="section"><p class="eyebrow">Google account</p><div class="panel prose" id="acctBox">${acctHtml()}</div></div>` : ''}
+    <div class="section"><p class="eyebrow">Language and look</p><div class="panel"><div class="meta">
+      <label class="f">Language<select data-lang="1"><option value="en" ${LANG() === 'en' ? 'selected' : ''}>English</option><option value="el" ${LANG() === 'el' ? 'selected' : ''}>Ελληνικά</option></select></label>
+      <label class="f">Appearance<select data-themesel="1">${[['', 'Same as phone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<option value="${k}" ${(S.settings.theme || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    </div></div></div>
     ${tasksEditor()}
     <div class="section"><p class="eyebrow">Backup</p><div class="panel prose">
       <p><b>${n}</b> session${n === 1 ? '' : 's'}, <b>${shots}</b> shots, <b>${nNotes}</b> note${nNotes === 1 ? '' : 's'}. Last backup: <b>${getLastBackup() ? new Date(getLastBackup()).toLocaleDateString() : 'never'}</b>.</p>
